@@ -17,11 +17,11 @@ gpui = "0.2.2"
 image = { version = "0.25.10", default-features = false, features = ["png"] }
 anyhow = "1"
 raw-window-handle = "0.6"
-zstd = { version = "0.13", features = ["zstdmt"] }
+zstd = { version = "0.14", features = ["zstdmt"] }
 
 [target.'cfg(windows)'.dependencies]
 winreg = "0.56"
-windows = { version = "0.61", features = [
+windows = { version = "0.62", features = [
     "Win32_Foundation",
     "Win32_System_Com",
     "Win32_System_Registry",
