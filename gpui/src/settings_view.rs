@@ -242,7 +242,7 @@ impl Studio {
             .filter_map(|r| {
                 let (src, dest) = (r.remote?, r.dest?);
                 let name = dest.file_name()?.to_string_lossy().to_string();
-                Some(Item { name, url: src.url, dest, repo: src.repo })
+                Some(Item { name, url: src.url, dest, repo: src.repo, sha256: None })
             })
             .collect();
         self.start_download(family, items, cx);
@@ -316,7 +316,7 @@ impl Studio {
             root.join(&path)
         };
         let url = format!("https://huggingface.co/{repo}/resolve/{rev}/{path}");
-        self.start_download(LINK, vec![Item { name, url, dest, repo }], cx);
+        self.start_download(LINK, vec![Item { name, url, dest, repo, sha256: None }], cx);
     }
 
     fn models_tab(&mut self, cx: &mut Context<Self>) -> AnyElement {

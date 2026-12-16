@@ -80,6 +80,7 @@ icons!(
     "eye-off",
     "memory-stick",
     "gpu",
+    "chevron-left",
     "chevron-right",
     "keyboard",
     "wrench",

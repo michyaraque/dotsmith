@@ -166,7 +166,7 @@ fn fetch(repo: &str, paths: &[String], token: Option<&str>) -> Result<RepoInfo, 
 }
 
 /// The publisher's avatar, from the disk cache or Hugging Face (organisations first, then users).
-fn avatar(author: &str) -> Option<Arc<RenderImage>> {
+pub(crate) fn avatar(author: &str) -> Option<Arc<RenderImage>> {
     if author.is_empty() {
         return None;
     }

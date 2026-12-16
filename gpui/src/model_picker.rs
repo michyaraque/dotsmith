@@ -168,7 +168,7 @@ impl Studio {
     }
 
     /// One click on a recent model: switch to it and put it on the GPU.
-    fn switch_to(&mut self, base: &str, lora: &str) {
+    pub(super) fn switch_to(&mut self, base: &str, lora: &str) {
         let lora = if lora.is_empty() { "-".to_string() } else { lora.to_string() };
         self.send(json!({"cmd": "select", "base": base, "lora": lora, "load": true}));
         self.model_open = false;
@@ -815,6 +815,10 @@ impl Studio {
                     .child(button_i("picker-manage", "download", tr!("Descargar modelos", "Get models")).on_click(cx.listener(|this, _, _, cx| {
                         this.model_open = false;
                         this.open_hub(None, cx);
+                    })))
+                    .child(button_i("picker-loras", "layers", "LoRAs").on_click(cx.listener(|this, _, _, cx| {
+                        this.model_open = false;
+                        this.open_loras(None, cx);
                     })))
                     .child(
                         div()

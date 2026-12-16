@@ -14,6 +14,7 @@ mod jobs;
 mod log;
 mod pack_split;
 mod pixels;
+mod registry;
 mod rig;
 mod settings;
 mod studio;

@@ -180,7 +180,7 @@ impl Worker {
             "loaded": self.engine.as_ref().map(|e| e.kind().label()), "base": self.base, "family": self.kind().family.id(), "family_label": self.kind().family.label(),
             "lora": cur_lora,
             "run": cur_run, "version": (!self.lora.as_os_str().is_empty()).then(|| version.file_name().map(|n| n.to_string_lossy().to_string())).flatten(),
-            "scale": self.meta().scale, "walk": self.meta().walk, "out_dir": self.out_dir().to_string_lossy(), "phase": self.phase,
+            "scale": self.meta().scale, "walk": self.meta().walk, "lora_modes": self.meta().modes, "out_dir": self.out_dir().to_string_lossy(), "phase": self.phase,
             "library": self.folders.library.as_ref().map(|l| l.to_string_lossy().to_string()),
             "gpu": match dotsmith_engine::gpu::probe() {
                 Ok(g) => json!({"ok": true, "name": g.name, "vram_mb": g.total_mb, "compute": format!("{}.{}", g.compute.0, g.compute.1),

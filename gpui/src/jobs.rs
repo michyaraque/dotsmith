@@ -17,9 +17,15 @@ use crate::tr;
 /// LoRA's trigger + "pixel art"), `{layout}`, `{background}`, `{width}` and `{height}` are filled per mode.
 pub const TEMPLATE: &str = "{style}, modern detailed, {layout} on {background}. {prompt} --w {width} --h {height}";
 
+/// The template to fill: the user's when they edited it, else the loaded LoRA's (`lora`, the wording it was trained
+/// on), else the built-in one.
+fn template_of<'a>(r: &'a Value, lora: Option<&'a str>) -> &'a str {
+    let edited = r["template"].as_str().map(str::trim).filter(|t| !t.is_empty() && *t != TEMPLATE);
+    edited.or(lora.map(str::trim).filter(|t| !t.is_empty())).unwrap_or(TEMPLATE)
+}
+
 /// A template without `{prompt}` gets it at the end.
-fn templated(r: &Value, style: &str, layout: &str, background: &str, prompt: &str, w: usize, h: usize) -> String {
-    let t = r["template"].as_str().map(str::trim).filter(|t| !t.is_empty()).unwrap_or(TEMPLATE);
+fn templated(t: &str, style: &str, layout: &str, background: &str, prompt: &str, w: usize, h: usize) -> String {
     let t = if t.contains("{prompt}") { t.to_string() } else { format!("{t} {{prompt}}") };
     t.replace("{style}", style)
         .replace("{layout}", layout)
@@ -27,6 +33,11 @@ fn templated(r: &Value, style: &str, layout: &str, background: &str, prompt: &st
         .replace("{width}", &w.to_string())
         .replace("{height}", &h.to_string())
         .replace("{prompt}", prompt)
+}
+
+/// The prompt template of the LoRA in use, when one is loaded at a strength above zero.
+fn lora_template<'c>(c: &'c Ctx<'_>) -> Option<&'c str> {
+    (!c.lora.as_os_str().is_empty() && c.lora_scale > 0.).then_some(c.meta.template.as_deref()).flatten()
 }
 
 pub const NEG: &str = "smooth gradient, glossy, shiny, airbrushed, 3d render, soft shading, plastic, blurry";
@@ -324,7 +335,8 @@ fn text_mode(c: &mut Ctx, r: &Value, mode: &str) -> Result<String> {
     };
     let bg = if opaque { "a full painted opaque background" } else { "a transparent background" };
     let plain = plain(c);
-    let text = if plain { desc.clone() } else { templated(r, &c.meta.style(), &lay, bg, &with_camera(&desc, &camera), wpx, hpx) };
+    let text =
+        if plain { desc.clone() } else { templated(template_of(r, lora_template(c)), &c.meta.style(), &lay, bg, &with_camera(&desc, &camera), wpx, hpx) };
     let steps = r["steps"].as_u64().unwrap_or(25) as usize;
     let req = Request {
         prompt: text.clone(),
@@ -570,6 +582,14 @@ pub const MIX_STRENGTH: f32 = 0.6;
 /// img2sprite: the PixelOE sprite redrawn by the loaded LoRA (img2img at its x scale), so any picture comes out in
 /// the trained style at the chosen size. Measured on a painted portrait: PixelOE alone keeps the drawing, Krea v1 at
 /// strength ~0.45 adds the LoRA's block shading and clean outlines without changing the subject.
+/// The restyle prompt: the LoRA's own trained wording when it has one, else the studio's single-item wording.
+fn restyle_prompt(lora: Option<&str>, style: &str, bgtext: &str, desc: &str, w: u32, h: u32) -> String {
+    match lora.map(str::trim).filter(|t| !t.is_empty()) {
+        Some(t) => templated(t, style, "format single", bgtext.trim_start_matches(" on "), desc, w as usize, h as usize),
+        None => format!("{style}, modern detailed, format single{bgtext}. {desc} --w {w} --h {h}"),
+    }
+}
+
 fn restyle_sprite(c: &mut Ctx, r: &Value, info: &Conversion, sprite_px: RgbaImage, s: u32) -> Result<String> {
     let (ow, oh) = sprite_px.dimensions();
     let started = info.started;
@@ -595,7 +615,7 @@ fn restyle_sprite(c: &mut Ctx, r: &Value, info: &Conversion, sprite_px: RgbaImag
     } else {
         ""
     };
-    let text = format!("{}, modern detailed, format single{bgtext}. {desc} --w {} --h {}", c.meta.style(), ow * s, oh * s);
+    let text = restyle_prompt(lora_template(c), &c.meta.style(), bgtext, &desc, ow * s, oh * s);
     let seed = pick_seed(&r["seed"]);
     let count = r["variants"].as_u64().unwrap_or(1).clamp(1, 9) as usize;
     let strength = r["strength"].as_f64().unwrap_or(0.45) as f32;
@@ -1211,7 +1231,7 @@ fn image_mode(c: &mut Ctx, r: &Value, mode: &str) -> Result<String> {
     let text = if plain {
         full.clone()
     } else {
-        templated(r, &c.meta.style(), "format single. One fantasy inventory item", "a transparent background", &full, side, side)
+        templated(template_of(r, lora_template(c)), &c.meta.style(), "format single. One fantasy inventory item", "a transparent background", &full, side, side)
     };
     let req = Request {
         prompt: text.clone(),
@@ -1350,15 +1370,43 @@ mod template_tests {
 
     #[test]
     fn the_default_template_is_the_built_in_prompt() {
-        let t = templated(&json!({}), "pixel art", "format single. One fantasy inventory item", "a transparent background", "A wand.", 512, 512);
+        let t =
+            templated(template_of(&json!({}), None), "pixel art", "format single. One fantasy inventory item", "a transparent background", "A wand.", 512, 512);
         assert_eq!(t, "pixel art, modern detailed, format single. One fantasy inventory item on a transparent background. A wand. --w 512 --h 512");
     }
 
     #[test]
     fn an_edited_template_keeps_the_description() {
         let r = json!({"template": "{style}, chunky outlines"});
-        assert_eq!(templated(&r, "pixel art", "l", "b", "A wand.", 64, 64), "pixel art, chunky outlines A wand.");
+        assert_eq!(templated(template_of(&r, None), "pixel art", "l", "b", "A wand.", 64, 64), "pixel art, chunky outlines A wand.");
         let r = json!({"template": "  "});
-        assert!(templated(&r, "s", "l", "b", "p", 1, 1).starts_with("s, modern detailed"));
+        assert!(templated(template_of(&r, None), "s", "l", "b", "p", 1, 1).starts_with("s, modern detailed"));
+    }
+
+    #[test]
+    fn restyle_follows_the_lora_wording() {
+        let own = restyle_prompt(None, "tibiastyle pixel art", " on a transparent background", "a wand", 512, 512);
+        assert_eq!(own, "tibiastyle pixel art, modern detailed, format single on a transparent background. a wand --w 512 --h 512");
+        let lora = Some("blnr_utility, pixel art game inventory item, {prompt}, plain gray background");
+        assert_eq!(
+            restyle_prompt(lora, "s", "", "potion, red flask", 512, 512),
+            "blnr_utility, pixel art game inventory item, potion, red flask, plain gray background"
+        );
+    }
+
+    #[test]
+    fn a_lora_template_replaces_the_default_but_not_an_edited_one() {
+        let lora = Some("blnr_flora, pixel art game object, {prompt}, plain gray background");
+        let default = json!({"template": TEMPLATE});
+        assert_eq!(
+            templated(template_of(&default, lora), "s", "l", "b", "fir tree", 1024, 1024),
+            "blnr_flora, pixel art game object, fir tree, plain gray background"
+        );
+        assert_eq!(
+            templated(template_of(&json!({}), lora), "s", "l", "b", "fir tree", 1, 1),
+            "blnr_flora, pixel art game object, fir tree, plain gray background"
+        );
+        let edited = json!({"template": "{style}, mine"});
+        assert_eq!(templated(template_of(&edited, lora), "s", "l", "b", "fir tree", 1, 1), "s, mine fir tree");
     }
 }

@@ -21,6 +21,8 @@ use crate::tr;
 mod animate_mode;
 #[path = "creature_mode.rs"]
 mod creature_mode;
+#[path = "lora_browser.rs"]
+mod lora_browser;
 #[path = "model_hub.rs"]
 mod model_hub;
 #[path = "model_picker.rs"]
@@ -383,6 +385,8 @@ struct ModelState {
     turbo: bool,
     /// the current LoRA's own walk-sheet format (catalog::WalkFormat), if it declares one
     walk: Option<dotsmith_engine::catalog::WalkFormat>,
+    /// modes the current LoRA declares it can serve (empty = no limit beyond the family's)
+    lora_modes: Vec<String>,
     gpu: Option<GpuState>,
     files: Vec<(String, Vec<FileRow>)>,
     catalog_error: Option<String>,
@@ -517,6 +521,18 @@ pub struct Studio {
     settings_tab: settings_view::Tab,
     downloads: crate::download::Downloader,
     hf: crate::hf::Hub,
+    registry: crate::registry::Registry,
+    /// a registry preview shown enlarged over everything: the image and its size on screen
+    preview_zoom: Option<(Arc<RenderImage>, f32, f32)>,
+    /// the first showcase image in view, and the wheel travel not yet turned into a step
+    showcase_start: usize,
+    showcase_wheel: f32,
+    /// the LoRA browser: open, the pack shown (None = every pack), search, base-model filter, installed only
+    loras_open: bool,
+    loras_sel: Option<String>,
+    loras_query: Entity<TextInput>,
+    loras_family: Option<String>,
+    loras_installed: bool,
     hub_open: bool,
     hub_sel: Option<String>,
     hub_query: Entity<TextInput>,
@@ -659,6 +675,7 @@ impl Studio {
         });
         let hf_url = cx.new(|cx| TextInput::new(cx, "owner/repo/path/file.safetensors", 1).mono());
         let hub_query = cx.new(|cx| TextInput::new(cx, tr!("Buscar por nombre o repo…", "Search by name or repo…"), 1));
+        let loras_query = cx.new(|cx| TextInput::new(cx, tr!("Buscar packs, autores, triggers…", "Search packs, authors, triggers…"), 1));
         let palette_query = cx.new(|cx| {
             let mut t = TextInput::new(cx, tr!("Buscar modos, ajustes, herramientas…", "Search modes, settings, tools…"), 1).bare();
             if let Some(q) = std::env::args().skip_while(|a| a != "--open-palette").nth(1).filter(|q| !q.starts_with("--")) {
@@ -740,6 +757,15 @@ impl Studio {
             restore_size: (1500., 940.),
             downloads: Default::default(),
             hf: Default::default(),
+            registry: Default::default(),
+            preview_zoom: None,
+            showcase_start: 0,
+            showcase_wheel: 0.,
+            loras_open: std::env::args().any(|a| a == "--open-loras"),
+            loras_sel: std::env::args().skip_while(|a| a != "--open-loras").nth(1).filter(|a| !a.starts_with("--")),
+            loras_query,
+            loras_family: None,
+            loras_installed: false,
             hf_token,
             hf_url,
             hub_open: std::env::args().any(|a| a == "--open-hub"),
@@ -784,9 +810,10 @@ impl Studio {
         self.model.families.iter().find(|f| f.id == self.model.family)
     }
 
-    /// Whether the loaded family can run `m` (Pose needs no model).
+    /// Whether the loaded family, and the LoRA on it, can run `m` (Pose and Animate need no model).
     fn mode_ok(&self, m: Mode) -> bool {
-        matches!(m, Mode::Pose | Mode::Animate) || self.family_info().is_none_or(|f| f.modes.is_empty() || f.modes.iter().any(|k| k == m.key()))
+        let listed = |modes: &[String]| modes.is_empty() || modes.iter().any(|k| k == m.key());
+        matches!(m, Mode::Pose | Mode::Animate) || (self.family_info().is_none_or(|f| listed(&f.modes)) && listed(&self.model.lora_modes))
     }
 
     fn size_ok(&self, w: u32, h: u32) -> bool {
@@ -865,7 +892,7 @@ impl Studio {
                 cx.notify();
             }
         }
-        if self.hf.take_changed() {
+        if self.hf.take_changed() | self.registry.take_changed() {
             cx.notify();
         }
         let sys = crate::sysmon::latest();
@@ -935,6 +962,7 @@ impl Studio {
                         version: v["version"].as_str().unwrap_or("").into(),
                         scale: v["scale"].as_u64().unwrap_or(16) as u32,
                         walk: serde_json::from_value(v["walk"].clone()).ok(),
+                        lora_modes: serde_json::from_value(v["lora_modes"].clone()).unwrap_or_default(),
                         out_dir: out,
                         turbo: v["turbo"].as_bool().unwrap_or(false),
                         runs: v["runs"]
@@ -1232,12 +1260,18 @@ impl Studio {
         }
     }
     fn stop(&mut self, _: &Stop, window: &mut Window, cx: &mut Context<Self>) {
-        if self.alert.is_some() {
+        if self.preview_zoom.is_some() {
+            self.preview_zoom = None;
+            cx.notify();
+        } else if self.alert.is_some() {
             self.alert = None;
             cx.notify();
         } else if self.palette_open {
             self.close_palette(window, cx);
-        } else if self.settings_open || self.model_open || self.hub_open || self.downloads_open || self.menu_open {
+        } else if self.loras_open && self.loras_sel.is_some() {
+            self.library_back(cx);
+        } else if self.settings_open || self.model_open || self.hub_open || self.loras_open || self.downloads_open || self.menu_open {
+            self.loras_open = false;
             self.menu_open = false;
             self.settings_open = false;
             self.model_open = false;
@@ -2782,6 +2816,34 @@ impl Studio {
                                 cx.notify();
                             },
                         )))
+                        .child(
+                            div()
+                                .kb("open-loras")
+                                .h(px(30.))
+                                .px(px(10.))
+                                .mr(px(4.))
+                                .flex()
+                                .items_center()
+                                .gap(px(6.))
+                                .rounded(px(7.))
+                                .cursor_pointer()
+                                .border_1()
+                                .border_color(rgb(if self.loras_open { ACCENT_DIM() } else { BORDER_SOFT() }))
+                                .when(self.loras_open, |d| d.bg(rgb(RAISED())))
+                                .hover(|s| s.bg(rgb(PANEL())))
+                                .tooltip(tooltip(tr!("Explorar y descargar LoRAs", "Browse and download LoRAs")))
+                                .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+                                .child(icon("layers").size(px(15.)).text_color(rgb(ACCENT())))
+                                .child(div().text_size(px(12.5)).font_weight(FontWeight::SEMIBOLD).text_color(rgb(TEXT())).child("LoRAs"))
+                                .on_click(cx.listener(|this, _, _, cx| {
+                                    if this.loras_open {
+                                        this.loras_open = false;
+                                        cx.notify();
+                                    } else {
+                                        this.open_loras(None, cx);
+                                    }
+                                })),
+                        )
                         .child(
                             bar_btn(
                                 "open-downloads",
@@ -4817,7 +4879,8 @@ impl Render for Studio {
         let alert = self.alert.is_some().then(|| self.alert_view(cx));
         let toast = self.toast_view(cx);
         let ctx_menu = self.ctx_menu.map(|p| self.context_menu(p, cx));
-        let hub = self.hub_open.then(|| self.hub_view(cx));
+        let library = (self.hub_open || self.loras_open).then(|| self.library_view(cx));
+        let preview_zoom = self.preview_zoom.is_some().then(|| self.zoom_view(cx));
         let downloads = self.downloads_open.then(|| self.downloads_view(cx));
         let err = self.error_detail();
         let welcome = self.welcome_visible();
@@ -4828,6 +4891,8 @@ impl Render for Studio {
             || self.settings_open
             || self.palette_open
             || self.hub_open
+            || self.loras_open
+            || self.preview_zoom.is_some()
             || self.ctx_menu.is_some()
             || self.alert.is_some();
         TAB_OFF.store(modal, std::sync::atomic::Ordering::Relaxed);
@@ -4902,7 +4967,8 @@ impl Render for Studio {
             .children(prompt_modal)
             .children(template_modal)
             .children(menu)
-            .children(hub)
+            .children(library)
+            .children(preview_zoom)
             .children(downloads)
             .children(settings)
             .children(ctx_menu)

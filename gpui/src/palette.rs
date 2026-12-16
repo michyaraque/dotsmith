@@ -23,6 +23,7 @@ pub enum Cmd {
     Generate,
     Picker,
     Hub,
+    Loras,
     Downloads,
     Settings(Tab),
     Tool(ToolCmd),
@@ -69,6 +70,13 @@ impl Studio {
             cmd: Cmd::Hub,
             glyph: "download",
             title: tr!("Descargar o gestionar modelos", "Download or manage models").into(),
+            group: go,
+            keys: None,
+        });
+        out.push(Entry {
+            cmd: Cmd::Loras,
+            glyph: "layers",
+            title: tr!("Explorar y descargar LoRAs", "Browse and download LoRAs").into(),
             group: go,
             keys: None,
         });
@@ -140,6 +148,7 @@ impl Studio {
             Cmd::Generate => self.start(cx),
             Cmd::Picker => self.open_model_picker(),
             Cmd::Hub => self.open_hub(None, cx),
+            Cmd::Loras => self.open_loras(None, cx),
             Cmd::Downloads => self.downloads_open = true,
             Cmd::Settings(t) => {
                 self.settings_tab = t;

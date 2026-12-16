@@ -55,7 +55,7 @@ fn stat(icon_name: &'static str, text: String) -> gpui::Div {
         .child(div().text_size(px(12.)).font_weight(FontWeight::SEMIBOLD).text_color(rgb(TEXT())).child(text))
 }
 
-fn spec(key: &str, value: String) -> gpui::Div {
+pub(super) fn spec(key: &str, value: String) -> gpui::Div {
     div()
         .flex()
         .items_center()
@@ -64,7 +64,7 @@ fn spec(key: &str, value: String) -> gpui::Div {
         .child(div().font_family(MONO).text_size(px(12.)).text_color(rgb(TEXT())).child(value))
 }
 
-fn badge(icon_name: &'static str, text: &str, color: u32) -> gpui::Div {
+pub(super) fn badge(icon_name: &'static str, text: &str, color: u32) -> gpui::Div {
     div()
         .h(px(24.))
         .px(px(9.))
@@ -77,6 +77,24 @@ fn badge(icon_name: &'static str, text: &str, color: u32) -> gpui::Div {
         .border_color(rgba((color << 8) | 0x55))
         .child(icon(icon_name).size(px(12.)).text_color(rgb(color)))
         .child(div().font_family(MONO).text_size(px(11.)).text_color(rgb(color)).child(text.to_string()))
+}
+
+/// Headings, paragraphs and bullets of a README or guide; long lines wrap inside the card.
+pub(super) fn markdown(blocks: impl IntoIterator<Item = Block>) -> Vec<AnyElement> {
+    blocks
+        .into_iter()
+        .map(|b| match b {
+            Block::Heading(h) => div().pt(px(10.)).text_size(px(15.)).font_weight(FontWeight::SEMIBOLD).text_color(rgb(TEXT())).child(h).into_any_element(),
+            Block::Paragraph(p) => div().min_w_0().text_size(px(13.)).line_height(px(20.)).text_color(rgb(MUTED())).child(p).into_any_element(),
+            Block::Bullet(t) => div()
+                .w_full()
+                .flex()
+                .gap(px(8.))
+                .child(div().flex_none().text_color(rgb(MUTED_2())).child("•"))
+                .child(div().flex_1().min_w_0().text_size(px(13.)).line_height(px(20.)).text_color(rgb(MUTED())).child(t))
+                .into_any_element(),
+        })
+        .collect()
 }
 
 fn capability_badges(f: &FamilyInfo) -> Vec<gpui::Div> {
@@ -100,7 +118,9 @@ impl Studio {
     pub(super) fn open_hub(&mut self, family: Option<String>, cx: &mut Context<Self>) {
         self.hub_sel = family.or_else(|| self.hub_sel.clone()).or_else(|| Some(self.model.family.clone()));
         self.hub_open = true;
+        self.loras_open = false;
         self.request_hf();
+        self.registry.request();
         cx.notify();
     }
 
@@ -291,7 +311,7 @@ impl Studio {
         };
         let rows = self.model.files_of(&f.id).to_vec();
         let repo = f.repo.clone();
-        let mut header = div()
+        let header = div()
             .flex()
             .items_center()
             .gap(px(12.))
@@ -324,10 +344,6 @@ impl Studio {
                 let r = repo.clone();
                 move |_, _, _, cx| cx.open_url(&format!("https://huggingface.co/{r}"))
             })));
-        header = header.child(icon_btn("hub-close", "x").on_click(cx.listener(|this, _, _, cx| {
-            this.hub_open = false;
-            cx.notify();
-        })));
 
         let stats = div().flex().flex_wrap().items_center().gap(px(8.)).children(
             info.as_ref()
@@ -434,23 +450,7 @@ impl Studio {
                     .children(files),
             );
 
-        let readme: Vec<AnyElement> = info
-            .as_ref()
-            .map(|(i, _)| hf::blocks(&i.readme))
-            .unwrap_or_default()
-            .into_iter()
-            .take(40)
-            .map(|b| match b {
-                Block::Heading(h) => div().pt(px(10.)).text_size(px(15.)).font_weight(FontWeight::SEMIBOLD).text_color(rgb(TEXT())).child(h).into_any_element(),
-                Block::Paragraph(p) => div().text_size(px(13.)).line_height(px(20.)).text_color(rgb(MUTED())).child(p).into_any_element(),
-                Block::Bullet(t) => div()
-                    .flex()
-                    .gap(px(8.))
-                    .child(div().text_color(rgb(MUTED_2())).child("•"))
-                    .child(div().flex_1().text_size(px(13.)).line_height(px(20.)).text_color(rgb(MUTED())).child(t))
-                    .into_any_element(),
-            })
-            .collect();
+        let readme = markdown(info.as_ref().map(|(i, _)| hf::blocks(&i.readme)).unwrap_or_default().into_iter().take(40));
 
         div()
             .flex()
@@ -566,11 +566,7 @@ impl Studio {
             .child(
                 button_i("hub-open-hf", "external-link", "Hugging Face")
                     .on_click(cx.listener(move |_, _, _, cx| cx.open_url(&format!("https://huggingface.co/{r}")))),
-            )
-            .child(icon_btn("hub-close", "x").on_click(cx.listener(|this, _, _, cx| {
-                this.hub_open = false;
-                cx.notify();
-            })));
+            );
         let stats = div().flex().flex_wrap().items_center().gap(px(8.)).children(
             info.as_ref()
                 .map(|(i, _)| {
@@ -599,23 +595,7 @@ impl Studio {
                 .child(div().text_size(px(12.)).text_color(rgb(MUTED_2())).child(tr!("Consultando Hugging Face…", "Asking Hugging Face…")))
                 .into_any_element(),
         };
-        let readme: Vec<AnyElement> = info
-            .as_ref()
-            .map(|(i, _)| hf::blocks(&i.readme))
-            .unwrap_or_default()
-            .into_iter()
-            .take(40)
-            .map(|b| match b {
-                Block::Heading(h) => div().pt(px(10.)).text_size(px(15.)).font_weight(FontWeight::SEMIBOLD).text_color(rgb(TEXT())).child(h).into_any_element(),
-                Block::Paragraph(p) => div().text_size(px(13.)).line_height(px(20.)).text_color(rgb(MUTED())).child(p).into_any_element(),
-                Block::Bullet(t) => div()
-                    .flex()
-                    .gap(px(8.))
-                    .child(div().text_color(rgb(MUTED_2())).child("•"))
-                    .child(div().flex_1().text_size(px(13.)).line_height(px(20.)).text_color(rgb(MUTED())).child(t))
-                    .into_any_element(),
-            })
-            .collect();
+        let readme = markdown(info.as_ref().map(|(i, _)| hf::blocks(&i.readme)).unwrap_or_default().into_iter().take(40));
         div()
             .flex()
             .flex_col()
@@ -656,7 +636,8 @@ impl Studio {
             .into_any_element()
     }
 
-    pub(super) fn hub_view(&mut self, cx: &mut Context<Self>) -> AnyElement {
+    /// The Models tab of the library: every family, then the models coming soon, and the selected one's card.
+    pub(super) fn hub_body(&mut self, cx: &mut Context<Self>) -> AnyElement {
         let query = self.hub_query.read(cx).text().to_lowercase();
         let families: Vec<FamilyInfo> = self
             .model
@@ -686,20 +667,10 @@ impl Studio {
             Some((repo, name)) => Some(self.store_detail(&repo, &name, cx)),
             None => selected.map(|f| self.family_detail(&f, cx)),
         };
-        let card = div()
-            .id("hub")
-            .occlude()
-            .w(px(1120.))
-            .h(px(740.))
-            .max_w_full()
-            .max_h_full()
-            .rounded(px(14.))
-            .bg(rgb(PANEL()))
-            .border_1()
-            .border_color(rgb(BORDER()))
-            .shadow_lg()
+        div()
+            .flex_1()
+            .min_h_0()
             .flex()
-            .overflow_hidden()
             .child(
                 div()
                     .w(px(380.))
@@ -709,37 +680,19 @@ impl Studio {
                     .bg(rgb(BG()))
                     .border_r_1()
                     .border_color(rgb(BORDER_SOFT()))
-                    .child(
-                        div()
-                            .p(px(12.))
-                            .flex()
-                            .flex_col()
-                            .gap(px(10.))
-                            .child(
-                                div()
-                                    .flex()
-                                    .items_center()
-                                    .gap(px(8.))
-                                    .px(px(4.))
-                                    .child(icon("box").size(px(16.)).text_color(rgb(ACCENT())))
-                                    .child(
-                                        div().flex_1().text_size(px(15.)).font_weight(FontWeight::BOLD).text_color(rgb(TEXT())).child(tr!("Modelos", "Models")),
-                                    )
-                                    .child(icon_btn("hub-refresh", "rotate-ccw").tooltip(tooltip(tr!("Actualizar", "Refresh"))).on_click(cx.listener(
-                                        |this, _, _, cx| {
-                                            this.hf.refresh();
-                                            this.request_hf();
-                                            this.send(json!({"cmd": "state"}));
-                                            cx.notify();
-                                        },
-                                    ))),
-                            )
-                            .child(self.hub_query.clone()),
-                    )
+                    .child(div().p(px(12.)).flex().items_center().gap(px(8.)).child(div().flex_1().child(self.hub_query.clone())).child(
+                        icon_btn("hub-refresh", "rotate-ccw").tooltip(tooltip(tr!("Actualizar", "Refresh"))).on_click(cx.listener(|this, _, _, cx| {
+                            this.hf.refresh();
+                            this.request_hf();
+                            this.registry.refresh();
+                            this.send(json!({"cmd": "state"}));
+                            cx.notify();
+                        })),
+                    ))
                     .child(div().id("hub-list").flex_1().min_h_0().overflow_y_scroll().px(px(8.)).pb(px(8.)).flex().flex_col().gap(px(2.)).children(rows)),
             )
-            .child(div().id("hub-detail").flex_1().min_w_0().overflow_y_scroll().p(px(22.)).children(detail));
-        self.modal_layer("hub-veil", card, |s, _, _| s.hub_open = false, cx)
+            .child(div().id("hub-detail").flex_1().min_w_0().overflow_y_scroll().p(px(22.)).children(detail))
+            .into_any_element()
     }
 
     /// The downloads panel: the running batch with per-file progress, then what finished in this session.

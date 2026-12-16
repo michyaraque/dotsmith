@@ -1,5 +1,5 @@
 //! Model downloads from Hugging Face on their own thread: one file at a time into `<file>.part`, resumed with a Range
-//! request after an interruption and renamed when complete.
+//! request after an interruption, checked against its SHA-256 when one is published, and renamed when complete.
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -13,6 +13,8 @@ pub struct Item {
     pub url: String,
     pub dest: PathBuf,
     pub repo: String,
+    /// The published SHA-256 (lowercase hex); the file is kept only if it matches.
+    pub sha256: Option<String>,
 }
 
 /// A file that finished in this session (the downloads panel lists them).
@@ -230,7 +232,32 @@ fn fetch(agent: &ureq::Agent, it: &Item, token: Option<&str>, total: u64, state:
         )
         .into());
     }
+    if let Some(want) = it.sha256.as_deref().filter(|h| !h.is_empty())
+        && sha256_of(&part).map_err(|e| e.to_string())? != want.to_ascii_lowercase()
+    {
+        let _ = std::fs::remove_file(&part);
+        return Err(tr!(
+            format!("{} llegó dañado (no coincide su SHA-256); vuelve a descargarlo.", it.name),
+            format!("{} arrived damaged (its SHA-256 does not match); download it again.", it.name)
+        )
+        .into());
+    }
     Ok(std::fs::rename(&part, &it.dest).map_err(|e| e.to_string())?)
+}
+
+fn sha256_of(path: &Path) -> std::io::Result<String> {
+    use sha2::{Digest, Sha256};
+    let mut f = std::fs::File::open(path)?;
+    let mut h = Sha256::new();
+    let mut buf = vec![0u8; 8 << 20];
+    loop {
+        let n = f.read(&mut buf)?;
+        if n == 0 {
+            break;
+        }
+        h.update(&buf[..n]);
+    }
+    Ok(format!("{:x}", h.finalize()))
 }
 
 pub fn gb(bytes: u64) -> String {
@@ -270,6 +297,7 @@ mod tests {
             url: "https://huggingface.co/Qwen/Qwen-Image-2.1/resolve/main/processor/tokenizer.json".into(),
             dest: dest.clone(),
             repo: "Qwen/Qwen-Image-2.1".into(),
+            sha256: None,
         };
         let state = Mutex::new(Progress::default());
         run(&[item], None, &state, &AtomicBool::new(false)).unwrap();
