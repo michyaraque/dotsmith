@@ -17,7 +17,7 @@ Live information is cached in `%LOCALAPPDATA%\Dotsmith\cache\hf` for a day, so i
 
 ## The model manager
 
-The model selector in the title bar has a **Manage models** button that opens the manager; so does the first-run card. On the left are the families; on the right is the selected family's card, with:
+The model selector in the title bar has a **Manage models** button that opens the manager (the **Models** tab of the library window, next to **LoRAs**); so does the first-run card. On the left are the families; on the right is the selected family's card, with:
 
 - its stats, description, specs and capabilities
 - one download option per variant (base, turbo), with the size still missing
@@ -110,7 +110,29 @@ The LoRA folder is `%LOCALAPPDATA%\Dotsmith\loras` unless you pick another one i
 A `version.json` in a folder describes how its LoRAs were trained and overrides the family's defaults; a `<file>.dotsmith.json` next to one file overrides both:
 
 ```json
-{ "base": "krea2", "scale": 8, "background": "#FF00FF", "trigger": "mystyle" }
+{ "base": "krea2", "scale": 8, "background": "#FF00FF", "trigger": "mystyle", "template": "mystyle, {prompt}, plain gray background" }
 ```
 
-`trigger` is the word the LoRA was trained on; Dotsmith starts every prompt with it.
+| Key | Meaning |
+| --- | --- |
+| `base` | Family id of the base model |
+| `scale` | Image pixels per sprite pixel |
+| `background` | `"#RRGGBB"` the LoRA draws on (keyed out), or `null` for real transparency |
+| `trigger` | The word the LoRA was trained on; Dotsmith starts every prompt with it |
+| `template` | The prompt wording the LoRA was trained on, `{prompt}` being the description; used instead of the default template unless you edited yours |
+| `modes` | Studio modes the LoRA can serve (`single`, `pack`, `variants`, `regions`, `angle`, `photo`, `creature`, `walls`); the others are dimmed. Omitted: every mode of its base model |
+| `walk` | Walk-sheet layout: `width`, `height`, `cols`, `rows`, `row_dirs`, `derive`, `prompt`, `kinds`, `play`, `fps` |
+
+Krea 2 LoRAs load in the ai-toolkit (`diffusion_model.*`), kohya (`lora_unet_*`) and diffusers (`transformer.*`) key formats.
+
+## LoRA registry
+
+The **LoRAs** button in the title bar (also the command palette and the model picker) opens the library window on its **LoRAs** tab; its **Models** tab is the model manager. Inside a pack, the back button, Esc or the mouse's back button return to the grid. The tab shows the packs of the LoRA registry as cards, filtered by base model, by what is installed and by a search over names, authors and trigger words. A pack's page shows its showcase (click an image to enlarge it), its LoRAs with example sprites, and its usage guide: published LoRAs with their author, version, license, usage guide, trigger word, recommended settings and example prompts. The registry is a folder of files served under one URL, the catalog's `lora_registry` (the `michyaraque/dotsmith-loras` Hugging Face bucket by default); your own `models.json` can point it elsewhere:
+
+```json
+{ "lora_registry": "https://huggingface.co/buckets/you/your-loras/resolve/" }
+```
+
+Dotsmith reads `index.json` there each time the manager opens and keeps showing its last copy offline; guides and preview images are cached by their hash. **Download** installs one LoRA and **Download all** the whole pack, each to `<LoRA folder>/registry/<author>/<pack>/<lora>.safetensors` together with the pack's license files and a `<lora>.dotsmith.json` written from the pack, so the LoRA runs with its own trigger, template, scale and background. Files with a published SHA-256 are checked before they are kept. A LoRA that needs an input Dotsmith does not provide yet, such as a reference image, says so.
+
+The registry's source and its pack format live in [`registry/`](../registry/README.md).

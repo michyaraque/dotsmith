@@ -53,6 +53,7 @@ You also get:
 - **Reproducible history.** Every result is a PNG plus a JSON of its settings. **Reuse settings** brings them back in one click. History is searchable, and a deleted result can be undone for 15 seconds.
 - **Model manager.** Every model with its live Hugging Face card, and one-click downloads with resume and progress. Loading shows the real percentage and the time left.
 - **Your own LoRAs.** Drop `.safetensors` files into the LoRA folder; Dotsmith recognises their base model from the file and lets you set their strength.
+- **LoRA browser.** The **LoRAs** button in the title bar shows community LoRA packs as cards, with search, base-model and installed filters, showcase images, example sprites and each pack's usage guide. Each LoRA installs in one click, checked against its published hash, ready with its trigger word, prompt wording and pixel scale.
 - **Command palette** (Ctrl + K) for every mode, setting, tool and folder, and full keyboard navigation.
 - **Dark and light themes**, and an **English or Spanish** interface that follows Windows by default.
 
@@ -162,6 +163,7 @@ cargo test --workspace --release -- --ignored    # end to end on this machine's 
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how the app, the engine and the model families fit together
 - [docs/MODELS.md](docs/MODELS.md): base model files, the catalog, LoRA libraries and `version.json`
+- [registry/README.md](registry/README.md): the LoRA registry and its pack format
 - [docs/RELEASING.md](docs/RELEASING.md): versioning, packaging and publishing a release
 - [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) · [CHANGELOG.md](CHANGELOG.md)
 

@@ -29,7 +29,9 @@ Dotsmith is two Rust crates in one process: a GPUI interface and a candle + CUDA
 | `gpui/src/download.rs` | Resumable Hugging Face downloads on their own thread |
 | `gpui/src/update.rs` | New versions from GitHub releases: check, download, checksum, hand-over to Dotsmith Setup (`--update`) |
 | `gpui/src/hf.rs` | Live model cards from Hugging Face (stats, README, sizes, avatars), cached for a day |
-| `gpui/src/model_hub.rs` | The model manager and the downloads panel |
+| `gpui/src/registry.rs` | The online LoRA registry: `index.json`, pack guides and author avatars, cached |
+| `gpui/src/model_hub.rs` | The Models tab of the library window and the downloads panel |
+| `gpui/src/lora_browser.rs` | The library window (Models and LoRAs tabs, back navigation) and its LoRAs tab: registry packs as cards with filters, each pack's page, downloads and previews |
 | `gpui/src/welcome.rs` | The start screen: graphics card check and every base model with its download |
 | `gpui/src/model_picker.rs`, `palette.rs`, `creature_mode.rs`, `tools_menu.rs` | Sub-views of the studio: model and LoRA picker, command palette, walk sheets, tools |
 | `gpui/src/aurora.rs` | The live preview: a drifting gradient of the step's colours that gives way to the image as it takes shape |
@@ -45,6 +47,8 @@ Dotsmith is two Rust crates in one process: a GPUI interface and a candle + CUDA
 | `engine/src/locations.rs` | Where the catalog's files are on this machine |
 | `engine/src/gpu.rs` | CUDA device check and NVRTC target |
 | `engine/src/catalog.rs` | LoRA library scan and `version.json` |
+| `engine/src/registry.rs` | LoRA registry format: packs, files, install layout, sidecars, and the `index.json` builder |
+| `registry/` | The LoRA registry's source: `packs/<author>/<pack>/pack.json`, guides and schema |
 | `engine/src/sprite.rs`, `pixeloe.rs` | Pixel post-processing |
 | `engine/parity/` | PyTorch references for the LiliPixel and RD Flow ports (`DOTSMITH_LILI_REF` / `DOTSMITH_RD_REF` tests) |
 

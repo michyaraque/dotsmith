@@ -45,6 +45,7 @@ Además:
 - **Historial reproducible**: cada resultado es un PNG con un JSON de sus ajustes, y **Reutilizar ajustes** los recupera. Se puede buscar en él, y un borrado se deshace durante 15 segundos.
 - **Gestor de modelos** con la ficha de Hugging Face de cada modelo y descargas de un clic, con reanudación y progreso. La carga muestra el porcentaje real y el tiempo restante.
 - **Tus LoRAs**: copia archivos `.safetensors` en la carpeta de LoRAs; Dotsmith reconoce su modelo base y te deja ajustar su fuerza.
+- **Explorador de LoRAs**: el botón **LoRAs** de la barra superior muestra los packs de LoRAs de la comunidad en tarjetas, con búsqueda, filtros por modelo base e instalados, imágenes de muestra, sprites de ejemplo y la guía de uso de cada pack. Cada LoRA se instala con un clic, comprobada con su hash publicado y lista con su palabra clave, su redacción de prompt y su escala de píxel.
 - **Paleta de comandos** (Ctrl + K) y navegación completa con teclado.
 - **Tema oscuro y claro**, e interfaz en **español o inglés** según Windows.
 
