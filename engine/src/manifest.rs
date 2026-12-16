@@ -121,6 +121,7 @@ pub fn parse_hex(s: &str) -> Option<[u8; 3]> {
 struct Loaded {
     families: serde_json::Map<String, Value>,
     store: Vec<StoreEntry>,
+    lora_registry: Option<String>,
     user_error: Option<String>,
 }
 
@@ -166,7 +167,8 @@ fn load() -> Arc<Loaded> {
     }
     let families = all["families"].as_object().cloned().unwrap_or_default();
     let store = serde_json::from_value(all["store"].clone()).unwrap_or_default();
-    let l = Arc::new(Loaded { families, store, user_error });
+    let lora_registry = all["lora_registry"].as_str().map(str::trim).filter(|u| !u.is_empty()).map(|u| format!("{}/", u.trim_end_matches('/')));
+    let l = Arc::new(Loaded { families, store, lora_registry, user_error });
     *CACHE.write().unwrap() = Some(l.clone());
     l
 }
@@ -178,6 +180,11 @@ pub fn family(f: Family) -> FamilySpec {
 /// Models listed as coming soon.
 pub fn store() -> Vec<StoreEntry> {
     load().store.clone()
+}
+
+/// The URL the LoRA registry's files are served under, ending in `/` (`index.json` is the first), if there is one.
+pub fn lora_registry() -> Option<String> {
+    load().lora_registry.clone()
 }
 
 /// Why the user catalog was ignored, if it was.

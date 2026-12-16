@@ -5,6 +5,7 @@
 //!   mem-cycle <lora a> <lora b> [rounds]
 //!   pixelize <in> <out.png> <width> <height> [patch] [thickness] [colors|0]
 //!   post <raw.png> <out.png> [scale] [cell]
+//!   registry <root>   check every packs/<author>/<pack>/pack.json and write <root>/index.json
 //!
 //! MODEL=<family id> picks the family (default: the catalog's first).
 use anyhow::{Context, Result, bail};
@@ -15,7 +16,7 @@ use std::sync::atomic::AtomicBool;
 use std::time::Instant;
 
 const NEGATIVE: &str = "smooth gradient, glossy, shiny, airbrushed, 3d render, soft shading, plastic, blurry";
-const USAGE: &str = "usage: dotsmith-engine <generate|batch|mem-cycle|pixelize|post> ... (see the crate docs in src/main.rs)";
+const USAGE: &str = "usage: dotsmith-engine <generate|batch|mem-cycle|pixelize|post|registry> ... (see the crate docs in src/main.rs)";
 
 fn kind_from_env(turbo: bool) -> Result<ModelKind> {
     let family = match std::env::var("MODEL") {
@@ -44,9 +45,12 @@ fn main() -> Result<()> {
                 eng.set_kind(kind_from_env(turbo)?)?;
             }
             let lora = arg(7, "-");
-            eng.set_lora((lora != "-").then_some(lora.as_str()), 1.0)?;
+            let patched = eng.set_lora((lora != "-").then_some(lora.as_str()), 1.0)?;
             eng.dev.synchronize()?;
             println!("load {:.1} s", t0.elapsed().as_secs_f64());
+            if lora != "-" {
+                println!("  lora: {patched} layers patched");
+            }
             for line in dotsmith_engine::core::memory::report() {
                 println!("  memory: {line}");
             }
@@ -241,6 +245,15 @@ fn main() -> Result<()> {
             let first = pieces.first().context("nothing to cut out")?;
             println!("post {:.1} ms, {} pieces", t.elapsed().as_secs_f64() * 1e3, pieces.len());
             fit_wh(&despeckle(first), cell, cell, false).save(&args[3])?;
+        }
+        Some("registry") if args.len() >= 3 => {
+            let t = Instant::now();
+            let index = dotsmith_engine::registry::write_index(std::path::Path::new(&args[2]))?;
+            for p in &index.packs {
+                let bytes: u64 = p.loras.iter().map(|l| l.file.size).sum();
+                println!("{:28} {:>2} LoRAs  {:>6.1} GB  {}", p.id, p.loras.len(), bytes as f64 / 1e9, p.version);
+            }
+            println!("index.json: {} packs in {:.1} s", index.packs.len(), t.elapsed().as_secs_f64());
         }
         _ => bail!(USAGE),
     }

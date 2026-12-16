@@ -90,5 +90,6 @@
       ]
     }
   },
-  "store": []
+  "store": [],
+  "lora_registry": "https://huggingface.co/buckets/michyaraque/dotsmith-loras/resolve/"
 }

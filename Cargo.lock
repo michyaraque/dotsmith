@@ -1618,6 +1618,7 @@ dependencies = [
  "memmap2",
  "serde",
  "serde_json",
+ "sha2 0.10.9",
  "tokenizers 0.22.2",
  "windows 0.61.3",
 ]

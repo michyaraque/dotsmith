@@ -9,6 +9,7 @@
 //! gpu      CUDA device check
 //! manifest the model catalog (models.json): files, sources and defaults per family
 //! catalog  trained LoRA runs on disk per family (version.json: family, scale, background)
+//! registry LoRA packs published online (index.json): authors, licenses, files, how to run each
 //! sprite   pixel post-processing (keying, depixel, palette)
 //! pixeloe  image -> pixel art conversion
 pub mod catalog;
@@ -20,5 +21,6 @@ pub mod manifest;
 pub mod model;
 pub mod models;
 pub mod pixeloe;
+pub mod registry;
 pub mod sprite;
 pub mod text;

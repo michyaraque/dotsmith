@@ -5,7 +5,8 @@
 //!
 //! Optional metadata: `version.json` in a folder applies to every LoRA below it, `"loras": {"<file stem>": {...}}`
 //! inside it to one file, and a sidecar `<file stem>.dotsmith.json` next to the .safetensors overrides both. Keys:
-//! `base` (family id), `scale`, `background` ("#RRGGBB" or null), `trigger` (the LoRA's trigger word) and `walk`.
+//! `base` (family id), `scale`, `background` ("#RRGGBB" or null), `trigger` (the LoRA's trigger word), `template` (the
+//! prompt the LoRA was trained on, `{prompt}` = the description), `modes` (the studio modes it can serve) and `walk`.
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::BTreeMap;
@@ -25,6 +26,10 @@ pub struct VersionMeta {
     pub walk: Option<WalkFormat>,
     /// The word the LoRA was trained to respond to, put at the start of every prompt.
     pub trigger: Option<String>,
+    /// The prompt wording the LoRA was trained on, used in place of the studio's default template.
+    pub template: Option<String>,
+    /// Studio modes the LoRA can serve (`single`, `variants`, `photo`, `creature`, ...); empty = every mode its family has.
+    pub modes: Vec<String>,
 }
 
 impl VersionMeta {
@@ -136,7 +141,7 @@ pub fn version_of(lora: &Path) -> PathBuf {
 
 pub fn family_meta(family: Family) -> VersionMeta {
     let spec = family.spec();
-    VersionMeta { family, scale: spec.scale, background: spec.background_rgb(), walk: None, trigger: None }
+    VersionMeta { family, scale: spec.scale, background: spec.background_rgb(), walk: None, trigger: None, template: None, modes: vec![] }
 }
 
 /// The tensor names of a safetensors file, from its header only.
@@ -215,8 +220,14 @@ fn version_meta(version: &Path, guess: Option<Family>) -> VersionMeta {
     m
 }
 
-/// `scale`, `background` and `walk` of a metadata object onto `m` (missing keys keep what `m` has).
+/// `base`, `scale`, `background`, `walk`, `trigger`, `template` and `modes` of a metadata object onto `m` (missing keys keep
+/// what `m` has).
 fn apply(m: &mut VersionMeta, v: &Value) {
+    if let Some(f) = v["base"].as_str().and_then(Family::from_id)
+        && f != m.family
+    {
+        *m = family_meta(f);
+    }
     if let Some(s) = v["scale"].as_u64() {
         m.scale = s as u32;
     }
@@ -230,6 +241,12 @@ fn apply(m: &mut VersionMeta, v: &Value) {
     }
     if let Some(t) = v["trigger"].as_str() {
         m.trigger = Some(t.to_string());
+    }
+    if let Some(t) = v["template"].as_str().map(str::trim).filter(|t| !t.is_empty()) {
+        m.template = Some(t.to_string());
+    }
+    if let Some(list) = v["modes"].as_array() {
+        m.modes = list.iter().filter_map(|x| x.as_str().map(String::from)).collect();
     }
 }
 
@@ -384,6 +401,12 @@ mod tests {
             &["transformer.transformer_blocks.0.attn.to_q.lora_A.weight".into(), "transformer.single_transformer_blocks.3.proj_out.lora_A.weight".into()],
         );
         assert_eq!(detect_family(&dir.join("flux.safetensors")), None);
+        fake_lora(
+            &dir.join("krea_diffusers.safetensors"),
+            &["transformer.final_layer.linear.lora_A.weight".into(), "transformer.transformer_blocks.4.attn.to_gate.lora_A.weight".into()],
+        );
+        assert_eq!(detect_family(&dir.join("krea_diffusers.safetensors")), Some(Family::Krea2));
+        std::fs::remove_file(dir.join("krea_diffusers.safetensors")).unwrap();
         let runs = runs_in(&root);
         for (f, _) in &fams {
             let r = runs.iter().find(|r| r.family == *f).expect("a run per family");
