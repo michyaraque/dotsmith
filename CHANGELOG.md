@@ -2,6 +2,23 @@
 
 All notable changes to Dotsmith. The format follows [Keep a Changelog](https://keepachangelog.com) and versions follow [SemVer](https://semver.org).
 
+## [1.6.0] - 2026-12-16
+
+### Added
+- Library window: models and LoRAs are two tabs of one window; inside a pack, a back button, Esc and the mouse's back button return to the grid.
+- LoRA browser: the **LoRAs** button in the title bar lists the packs of the online registry (`lora_registry` in the catalog) as cards, with search and filters by base model and installed. Each pack shows its author, version, license, showcase, example sprites, LoRAs and usage guide; images enlarge on click. Each LoRA downloads in one click or the whole pack at once, with its license files, into `<LoRA folder>/registry/<author>/<pack>/`.
+- A LoRA's `.dotsmith.json` can carry `template`, the prompt wording it was trained on; it replaces the default template unless you edited yours.
+- A LoRA's `.dotsmith.json` can list the `modes` it serves; the studio dims the others. Image restyling uses the LoRA's own prompt wording.
+- Registry packs show the authors' showcase images and example sprites of every LoRA.
+- Downloads with a published SHA-256 are checked before they are kept.
+- Krea 2 LoRAs in the diffusers format (`transformer.*` keys) load like ai-toolkit and kohya ones.
+- `dotsmith-engine registry <folder>` checks every pack of a registry and writes its `index.json`.
+
+### Fixed
+- Sprite with Pixel art off keeps the loaded LoRA, led by its trigger word; only edits of real photos run on the bare base model.
+- Long lines in the model manager's READMEs wrap instead of running out of the card.
+- The `base` key of a `.dotsmith.json` sidecar is applied.
+
 ## [1.5.1] - 2026-11-28
 
 ### Added
