@@ -1,0 +1,80 @@
+{
+  "$schema": "../../../schema/pack.schema.json",
+  "id": "michyaraque/tibiastyle-krea2",
+  "name": "Tibiastyle (Krea 2)",
+  "version": "1.0.0",
+  "author": {
+    "name": "michyaraque",
+    "url": "https://github.com/michyaraque",
+    "huggingface": "michyaraque"
+  },
+  "summary": "Tibia-style items, equipment sets, walls, props and 8-frame creature walk sheets on Krea 2, at x8 for fast generation.",
+  "family": "krea2",
+  "license": {
+    "id": "krea-2-community",
+    "name": "Krea 2 Community License",
+    "url": "https://krea.ai/krea-2-licensing"
+  },
+  "homepage": "https://github.com/michyaraque/dotsmith",
+  "files": [
+    {
+      "path": "LICENSE-Krea-2.pdf"
+    },
+    {
+      "path": "NOTICE"
+    }
+  ],
+  "tags": [
+    "pixel-art",
+    "items",
+    "walls",
+    "walk-cycle",
+    "tibia"
+  ],
+  "previews": [
+    {
+      "path": "previews/showcase-items.png"
+    },
+    {
+      "path": "previews/showcase-sets-walls.png"
+    },
+    {
+      "path": "previews/showcase-walk-sheets.png"
+    }
+  ],
+  "loras": [
+    {
+      "id": "v1",
+      "name": "v1 (step 4000)",
+      "summary": "Items, sets, walls, props and 4x2 walk sheets per direction at x8 on magenta; checkpoint 4000 of v1, trained on the v14 items plus creature walk sheets.",
+      "status": "stable",
+      "trigger": "tibiastyle",
+      "file": {
+        "path": "loras/v1.safetensors"
+      },
+      "settings": {
+        "scale": 8,
+        "background": "#FF00FF"
+      },
+      "recommended": {
+        "variant": "turbo",
+        "steps": 8,
+        "strength": 1.0
+      },
+      "examples": [
+        "tibiastyle pixel art, modern detailed, format single, flat magenta background, flaming longsword, diagonal view, angled 45 degrees, red flaming blade, orange flame tips, golden crossguard, black leather grip, fiery magic weapon, pixel art, retro rpg style",
+        "tibiastyle pixel art, modern detailed, format set 3x2, flat magenta background, matching equipment set, top row: helmet, armor, shield; bottom row: legs, boots, axe; helmet: gold winged helmet, white enamel band, blue sapphire; armor: gold breastplate, white enamel panels, sapphires; shield: gold heater shield, white enamel cross; legs: gold greaves, white knee plates; boots: gold sabatons, white trim; axe: golden double-bladed axe, two mirrored blades, pixel art, retro rpg style",
+        "tibiastyle pixel art, format walk sheet, tibia oblique camera, facing south. An 8 frame walk cycle, 2 rows of 4 frames, on a flat magenta background. skeleton warrior, bone white body, rusty iron helmet, round wooden shield, undead, pixel art, retro rpg style"
+      ],
+      "notes": "Krea 2 has no alpha: everything is drawn on magenta and keyed out. Trained on Krea 2 Raw; generate with Turbo at 8 steps.",
+      "previews": [
+        {
+          "path": "previews/v1-1.png"
+        },
+        {
+          "path": "previews/v1-2.png"
+        }
+      ]
+    }
+  ]
+}

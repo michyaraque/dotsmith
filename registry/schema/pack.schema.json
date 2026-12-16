@@ -1,0 +1,299 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://huggingface.co/buckets/michyaraque/dotsmith-loras/resolve/schema/pack.schema.json",
+  "title": "Dotsmith LoRA pack",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "version",
+    "author",
+    "summary",
+    "family",
+    "license",
+    "loras"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*/[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "<author>/<pack>, equal to the folder under packs/."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "author": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string"
+        },
+        "huggingface": {
+          "type": "string"
+        }
+      }
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "family": {
+      "type": "string",
+      "enum": [
+        "krea2",
+        "qwen21",
+        "lilipixel",
+        "rdflow"
+      ]
+    },
+    "license": {
+      "type": "object",
+      "required": [
+        "id",
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string"
+        }
+      }
+    },
+    "homepage": {
+      "type": "string"
+    },
+    "guide": {
+      "$ref": "#/$defs/file",
+      "description": "Usage guide; defaults to README.md in the pack folder."
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/file"
+      }
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "loras": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/lora"
+      }
+    },
+    "previews": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/file"
+      },
+      "description": "Showcase images (PNG) for the pack's page."
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "file": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Path inside the pack folder (pack.json) or the registry root (index.json)."
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https://",
+          "description": "A file hosted elsewhere, pinned to a fixed revision."
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})?$"
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "path"
+          ],
+          "not": {
+            "required": [
+              "url"
+            ]
+          }
+        },
+        {
+          "required": [
+            "url",
+            "size",
+            "sha256"
+          ],
+          "not": {
+            "required": [
+              "path"
+            ]
+          }
+        }
+      ]
+    },
+    "lora": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "summary",
+        "status",
+        "file"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "stable",
+            "experimental",
+            "deprecated"
+          ]
+        },
+        "trigger": {
+          "type": "string"
+        },
+        "file": {
+          "$ref": "#/$defs/file"
+        },
+        "settings": {
+          "type": "object",
+          "properties": {
+            "scale": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "background": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "template": {
+              "type": "string",
+              "description": "Prompt with {prompt} for the description; {style}, {layout}, {background}, {width} and {height} are filled per mode."
+            },
+            "walk": {
+              "type": "object",
+              "description": "Walk-sheet layout: width, height, cols, rows, row_dirs, derive, prompt ({desc}, {kind}), kinds, play, fps."
+            },
+            "modes": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "single",
+                  "pack",
+                  "variants",
+                  "regions",
+                  "photo",
+                  "angle",
+                  "creature",
+                  "walls"
+                ]
+              },
+              "description": "Studio modes the LoRA can serve; omitted = every mode of its base model."
+            }
+          }
+        },
+        "recommended": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "variant": {
+              "enum": [
+                "base",
+                "turbo"
+              ]
+            },
+            "steps": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "strength": {
+              "type": "number"
+            },
+            "width": {
+              "type": "integer",
+              "minimum": 64
+            },
+            "height": {
+              "type": "integer",
+              "minimum": 64
+            }
+          }
+        },
+        "examples": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "notes": {
+          "type": "string"
+        },
+        "requires": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "reference-image"
+            ]
+          }
+        },
+        "previews": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/file"
+          },
+          "description": "Sprites the LoRA drew (PNG)."
+        }
+      }
+    }
+  }
+}

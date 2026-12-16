@@ -1,0 +1,473 @@
+{
+  "$schema": "../../../schema/pack.schema.json",
+  "id": "dannywb/tibia-sprites",
+  "name": "Tibia-Style 36-Frame Sprite Suite",
+  "version": "2026.12.16",
+  "author": {
+    "name": "dannywb",
+    "url": "https://huggingface.co/dannywb",
+    "huggingface": "dannywb"
+  },
+  "summary": "45 degree oblique characters and monsters: turnaround LoRAs per body type, plus 8-frame walk animators for full 36-frame sheets.",
+  "family": "krea2",
+  "license": {
+    "id": "krea-2-community",
+    "name": "Krea 2 Community License",
+    "url": "https://krea.ai/krea-2-licensing"
+  },
+  "homepage": "https://huggingface.co/dannywb/krea2-pixel-art-tibia-sprites-lora",
+  "files": [
+    {
+      "path": "LICENSE-Krea-2.pdf"
+    },
+    {
+      "path": "NOTICE"
+    }
+  ],
+  "tags": [
+    "pixel-art",
+    "oblique-45",
+    "characters",
+    "monsters",
+    "walk-cycle",
+    "sprite-sheet"
+  ],
+  "previews": [
+    {
+      "path": "previews/creative_18_characters_4dir.png"
+    },
+    {
+      "path": "previews/monsters_heroes_12_4dir.png"
+    },
+    {
+      "path": "previews/small_critters_32px_36f.png"
+    },
+    {
+      "path": "previews/creative_6_walks_36f.png"
+    },
+    {
+      "path": "previews/monsters_heroes_5_walks_36f.png"
+    }
+  ],
+  "loras": [
+    {
+      "id": "player-bipeds",
+      "name": "Player bipeds",
+      "summary": "Player-scale humans and creative bipeds: south and north idle, 64x64 cells.",
+      "status": "stable",
+      "trigger": "tb64_pb2d",
+      "file": {
+        "path": "loras/player-bipeds.safetensors"
+      },
+      "settings": {
+        "scale": 8,
+        "background": "#808080",
+        "template": "tb64_pb2d, 16-bit Tibia isometric 45-degree oblique pixel art sprite sheet, 2x1 horizontal grid showing left cell facing south front view and right cell facing north back view standing idle poses, {prompt}, plain gray background",
+        "modes": [
+          "single"
+        ]
+      },
+      "recommended": {
+        "variant": "turbo",
+        "steps": 8,
+        "strength": 1.0,
+        "width": 1024,
+        "height": 512
+      },
+      "examples": [
+        "tb64_pb2d, 16-bit Tibia isometric 45-degree oblique pixel art sprite sheet, 2x1 horizontal grid showing left cell facing south front view and right cell facing north back view standing idle poses, unarmed knight paladin in gleaming silver steel plate armor with crimson cape and golden trim, plain gray background",
+        "tb64_pb2d, 16-bit Tibia isometric 45-degree oblique pixel art sprite sheet, 2x1 horizontal grid showing left cell facing south front view and right cell facing north back view standing idle poses, dark arcane necromancer mage in tattered purple-and-gold hooded robes with glowing emerald eyes, plain gray background"
+      ],
+      "notes": "East and west are the transposes of south and north.",
+      "previews": [
+        {
+          "path": "previews/player-bipeds-1.png"
+        },
+        {
+          "path": "previews/player-bipeds-2.png"
+        }
+      ]
+    },
+    {
+      "id": "biped-monsters",
+      "name": "Biped monsters",
+      "summary": "Biped monsters, golems, mechs and giants: south and north idle, 64x64 cells.",
+      "status": "stable",
+      "trigger": "tb64_biped2d_v2",
+      "file": {
+        "path": "loras/biped-monsters.safetensors"
+      },
+      "settings": {
+        "scale": 8,
+        "background": "#808080",
+        "template": "tb64_biped2d_v2, 16-bit Tibia isometric 45-degree oblique pixel art sprite sheet, 2x1 horizontal grid showing left cell facing south front view and right cell facing north back view standing idle poses, {prompt}, plain gray background",
+        "modes": [
+          "single"
+        ]
+      },
+      "recommended": {
+        "variant": "turbo",
+        "steps": 8,
+        "strength": 1.0,
+        "width": 1024,
+        "height": 512
+      },
+      "examples": [
+        "tb64_biped2d_v2, 16-bit Tibia isometric 45-degree oblique pixel art sprite sheet, 2x1 horizontal grid showing left cell facing south front view and right cell facing north back view standing idle poses, towering cracked dark basalt stone golem glowing with molten orange lava veins and heavy rocky fists, plain gray background",
+        "tb64_biped2d_v2, 16-bit Tibia isometric 45-degree oblique pixel art sprite sheet, 2x1 horizontal grid showing left cell facing south front view and right cell facing north back view standing idle poses, futuristic cyberpunk oni samurai mech in white-and-crimson plating with glowing cyan horns and energy katana, plain gray background"
+      ],
+      "notes": "East and west are the transposes of south and north. Blended 0.70 with player-bipeds at 0.40 it draws tall heroes and bosses.",
+      "previews": [
+        {
+          "path": "previews/biped-monsters-1.png"
+        },
+        {
+          "path": "previews/biped-monsters-2.png"
+        }
+      ]
+    },
+    {
+      "id": "quadrupeds",
+      "name": "Quadrupeds",
+      "summary": "Four-legged beasts, wolves and mounts: south and north idle, 64x64 cells.",
+      "status": "stable",
+      "trigger": "tb64_quad2d_v2",
+      "file": {
+        "path": "loras/quadrupeds.safetensors"
+      },
+      "settings": {
+        "scale": 8,
+        "background": "#808080",
+        "template": "tb64_quad2d_v2, 16-bit Tibia isometric 45-degree oblique pixel art sprite sheet, 2x1 horizontal grid showing left cell facing south front view and right cell facing north back view standing idle poses, {prompt}, plain gray background",
+        "modes": [
+          "single"
+        ]
+      },
+      "recommended": {
+        "variant": "turbo",
+        "steps": 8,
+        "strength": 1.0,
+        "width": 1024,
+        "height": 512
+      },
+      "examples": [
+        "tb64_quad2d_v2, 16-bit Tibia isometric 45-degree oblique pixel art sprite sheet, 2x1 horizontal grid showing left cell facing south front view and right cell facing north back view standing idle poses, celestial starry-galaxy dire wolf with deep midnight-blue fur and glowing golden constellation lines, plain gray background",
+        "tb64_quad2d_v2, 16-bit Tibia isometric 45-degree oblique pixel art sprite sheet, 2x1 horizontal grid showing left cell facing south front view and right cell facing north back view standing idle poses, sleek white-and-chrome robotic hound quadruped with glowing cyan optical visor and articulated servo joints, plain gray background"
+      ],
+      "notes": "East and west are the transposes of south and north.",
+      "previews": [
+        {
+          "path": "previews/quadrupeds-1.png"
+        },
+        {
+          "path": "previews/quadrupeds-2.png"
+        }
+      ]
+    },
+    {
+      "id": "spiders-insects",
+      "name": "Spiders and insects",
+      "summary": "Spiders, arachnids, crabs and insects: south and north idle, 64x64 cells.",
+      "status": "stable",
+      "trigger": "tb64_bug2d_v2",
+      "file": {
+        "path": "loras/spiders-insects.safetensors"
+      },
+      "settings": {
+        "scale": 8,
+        "background": "#808080",
+        "template": "tb64_bug2d_v2, 16-bit Tibia isometric 45-degree oblique pixel art sprite sheet, 2x1 horizontal grid showing left cell facing south front view and right cell facing north back view standing idle poses, {prompt}, plain gray background",
+        "modes": [
+          "single"
+        ]
+      },
+      "recommended": {
+        "variant": "turbo",
+        "steps": 8,
+        "strength": 1.0,
+        "width": 1024,
+        "height": 512
+      },
+      "examples": [
+        "tb64_bug2d_v2, 16-bit Tibia isometric 45-degree oblique pixel art sprite sheet, 2x1 horizontal grid showing left cell facing south front view and right cell facing north back view standing idle poses, Victorian brass steampunk clockwork tarantula spider with a glowing cyan pocket-watch abdomen and copper gear legs, plain gray background",
+        "tb64_bug2d_v2, 16-bit Tibia isometric 45-degree oblique pixel art sprite sheet, 2x1 horizontal grid showing left cell facing south front view and right cell facing north back view standing idle poses, luminous emerald-and-cyan translucent crystal praying mantis with razor crystalline scythe forelegs, plain gray background"
+      ],
+      "notes": "East and west are the transposes of south and north.",
+      "previews": [
+        {
+          "path": "previews/spiders-insects-1.png"
+        },
+        {
+          "path": "previews/spiders-insects-2.png"
+        }
+      ]
+    },
+    {
+      "id": "dragons-exotics",
+      "name": "Dragons and exotics",
+      "summary": "Dragons, winged flyers, serpents and elementals: south and north idle, 64x64 cells.",
+      "status": "experimental",
+      "trigger": "tb64_exotic2d_v2",
+      "file": {
+        "path": "loras/dragons-exotics.safetensors"
+      },
+      "settings": {
+        "scale": 8,
+        "background": "#808080",
+        "template": "tb64_exotic2d_v2, 16-bit Tibia isometric 45-degree oblique pixel art sprite sheet, 2x1 horizontal grid showing left cell facing south front view and right cell facing north back view standing idle poses, {prompt}, plain gray background",
+        "modes": [
+          "single"
+        ]
+      },
+      "recommended": {
+        "variant": "turbo",
+        "steps": 8,
+        "strength": 1.0,
+        "width": 1024,
+        "height": 512
+      },
+      "examples": [
+        "tb64_exotic2d_v2, 16-bit Tibia isometric 45-degree oblique pixel art sprite sheet, 2x1 horizontal grid showing left cell facing south front view and right cell facing north back view standing idle poses, sleek silver-and-obsidian mechanical cyber dragon with glowing cyan plasma wings and armored tail, plain gray background",
+        "tb64_exotic2d_v2, 16-bit Tibia isometric 45-degree oblique pixel art sprite sheet, 2x1 horizontal grid showing left cell facing south front view and right cell facing north back view standing idle poses, radiant stained-glass fire phoenix bird crafted from glowing golden-amber and crimson leaded glass panes, plain gray background"
+      ],
+      "notes": "East and west are the transposes of south and north. Wide wings and long tails are prone to clipping in a 64x64 cell; expect rerolls.",
+      "previews": [
+        {
+          "path": "previews/dragons-exotics-1.png"
+        },
+        {
+          "path": "previews/dragons-exotics-2.png"
+        }
+      ]
+    },
+    {
+      "id": "small-critters",
+      "name": "Small critters",
+      "summary": "Small critters and pets in one shot: idle and 8 walk frames, south and north, 32x32 cells.",
+      "status": "experimental",
+      "trigger": "tb32_sn36_v2",
+      "file": {
+        "path": "loras/small-critters.safetensors"
+      },
+      "settings": {
+        "scale": 8,
+        "background": "#808080",
+        "walk": {
+          "width": 2304,
+          "height": 512,
+          "cols": 9,
+          "rows": 2,
+          "row_dirs": [
+            "south",
+            "north"
+          ],
+          "derive": {
+            "east": "transpose:south",
+            "west": "transpose:north"
+          },
+          "prompt": "tb32_sn36_v2, 16-bit Tibia isometric 45-degree oblique pixel art small sprite sheet, 9x2 grid with top row facing south front view and bottom row facing north back view, first column standing idle pose and columns 2 to 9 smooth 8-frame walking cycle, {desc}, plain gray background",
+          "kinds": [],
+          "play": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "fps": 10
+        },
+        "modes": [
+          "creature"
+        ]
+      },
+      "recommended": {
+        "variant": "turbo",
+        "steps": 8,
+        "strength": 1.0,
+        "width": 2304,
+        "height": 512
+      },
+      "examples": [
+        "tb32_sn36_v2, 16-bit Tibia isometric 45-degree oblique pixel art small sprite sheet, 9x2 grid with top row facing south front view and bottom row facing north back view, first column standing idle pose and columns 2 to 9 smooth 8-frame walking cycle, small orange-red forest fox with white tail tip and pointed ears, plain gray background",
+        "tb32_sn36_v2, 16-bit Tibia isometric 45-degree oblique pixel art small sprite sheet, 9x2 grid with top row facing south front view and bottom row facing north back view, first column standing idle pose and columns 2 to 9 smooth 8-frame walking cycle, little black-and-white tuxedo penguin waddling on orange feet, plain gray background"
+      ],
+      "notes": "Fine detail and walk consistency are lower than the 64x64 two-stage rigs.",
+      "previews": [
+        {
+          "path": "previews/small-critters-1.png"
+        },
+        {
+          "path": "previews/small-critters-2.png"
+        }
+      ]
+    },
+    {
+      "id": "humans-walk",
+      "name": "Humans walk",
+      "summary": "8-frame walk cycle for player bipeds and big heroes, from a reference idle sprite.",
+      "status": "stable",
+      "trigger": "tb64_hum_anim2d",
+      "file": {
+        "path": "loras/humans-walk.safetensors"
+      },
+      "settings": {
+        "scale": 8,
+        "background": "#808080",
+        "template": "tb64_hum_anim2d, 16-bit Tibia isometric 45-degree oblique pixel art 8-frame smooth walking animation sprite sheet, 4x2 grid showing 8 consecutive animation frames, {prompt}, animate this exact reference sprite preserving exact identity, silhouette, colors, shading, markings, and pixel proportions, plain gray background",
+        "modes": [
+          "single"
+        ]
+      },
+      "recommended": {
+        "variant": "turbo",
+        "steps": 8,
+        "strength": 1.0,
+        "width": 2048,
+        "height": 1024
+      },
+      "examples": [
+        "tb64_hum_anim2d, 16-bit Tibia isometric 45-degree oblique pixel art 8-frame smooth walking animation sprite sheet, 4x2 grid showing 8 consecutive animation frames, facing south, unarmed empty-handed human walking stride swinging arms naturally, animate this exact reference sprite preserving exact identity, silhouette, colors, shading, markings, and pixel proportions, plain gray background",
+        "tb64_hum_anim2d, 16-bit Tibia isometric 45-degree oblique pixel art 8-frame smooth walking animation sprite sheet, 4x2 grid showing 8 consecutive animation frames, facing north, unarmed empty-handed human walking stride swinging arms naturally, animate this exact reference sprite preserving exact identity, silhouette, colors, shading, markings, and pixel proportions, plain gray background"
+      ],
+      "requires": [
+        "reference-image"
+      ],
+      "notes": "Stage 2 of the suite: animates the idle sprite drawn by its turnaround LoRA (given as a reference image) into 8 walk frames."
+    },
+    {
+      "id": "biped-monsters-walk",
+      "name": "Biped monsters walk",
+      "summary": "8-frame walk cycle for biped monsters, from a reference idle sprite.",
+      "status": "stable",
+      "trigger": "tb64_biped_anim2d",
+      "file": {
+        "path": "loras/biped-monsters-walk.safetensors"
+      },
+      "settings": {
+        "scale": 8,
+        "background": "#808080",
+        "template": "tb64_biped_anim2d, 16-bit Tibia isometric 45-degree oblique pixel art 8-frame smooth walking animation sprite sheet, 4x2 grid showing 8 consecutive animation frames, {prompt}, animate this exact reference sprite preserving exact identity, silhouette, colors, shading, markings, and pixel proportions, plain gray background",
+        "modes": [
+          "single"
+        ]
+      },
+      "recommended": {
+        "variant": "turbo",
+        "steps": 8,
+        "strength": 1.0,
+        "width": 2048,
+        "height": 1024
+      },
+      "examples": [
+        "tb64_biped_anim2d, 16-bit Tibia isometric 45-degree oblique pixel art 8-frame smooth walking animation sprite sheet, 4x2 grid showing 8 consecutive animation frames, facing south, two-legged bipedal fantasy monster striding and walking, animate this exact reference sprite preserving exact identity, silhouette, colors, shading, markings, and pixel proportions, plain gray background",
+        "tb64_biped_anim2d, 16-bit Tibia isometric 45-degree oblique pixel art 8-frame smooth walking animation sprite sheet, 4x2 grid showing 8 consecutive animation frames, facing north, two-legged bipedal fantasy monster striding and walking, animate this exact reference sprite preserving exact identity, silhouette, colors, shading, markings, and pixel proportions, plain gray background"
+      ],
+      "requires": [
+        "reference-image"
+      ],
+      "notes": "Stage 2 of the suite: animates the idle sprite drawn by its turnaround LoRA (given as a reference image) into 8 walk frames."
+    },
+    {
+      "id": "quadrupeds-walk",
+      "name": "Quadrupeds walk",
+      "summary": "8-frame walk cycle for quadrupeds, from a reference idle sprite.",
+      "status": "stable",
+      "trigger": "tb64_quad_anim2d",
+      "file": {
+        "path": "loras/quadrupeds-walk.safetensors"
+      },
+      "settings": {
+        "scale": 8,
+        "background": "#808080",
+        "template": "tb64_quad_anim2d, 16-bit Tibia isometric 45-degree oblique pixel art 8-frame smooth walking animation sprite sheet, 4x2 grid showing 8 consecutive animation frames, {prompt}, animate this exact reference sprite preserving exact identity, silhouette, colors, shading, markings, and pixel proportions, plain gray background",
+        "modes": [
+          "single"
+        ]
+      },
+      "recommended": {
+        "variant": "turbo",
+        "steps": 8,
+        "strength": 1.0,
+        "width": 2048,
+        "height": 1024
+      },
+      "examples": [
+        "tb64_quad_anim2d, 16-bit Tibia isometric 45-degree oblique pixel art 8-frame smooth walking animation sprite sheet, 4x2 grid showing 8 consecutive animation frames, facing south, four-legged quadruped animal trotting and stepping smoothly on four legs, animate this exact reference sprite preserving exact identity, silhouette, colors, shading, markings, and pixel proportions, plain gray background",
+        "tb64_quad_anim2d, 16-bit Tibia isometric 45-degree oblique pixel art 8-frame smooth walking animation sprite sheet, 4x2 grid showing 8 consecutive animation frames, facing north, four-legged quadruped animal trotting and stepping smoothly on four legs, animate this exact reference sprite preserving exact identity, silhouette, colors, shading, markings, and pixel proportions, plain gray background"
+      ],
+      "requires": [
+        "reference-image"
+      ],
+      "notes": "Stage 2 of the suite: animates the idle sprite drawn by its turnaround LoRA (given as a reference image) into 8 walk frames."
+    },
+    {
+      "id": "spiders-insects-walk",
+      "name": "Spiders and insects walk",
+      "summary": "8-frame walk cycle for spiders and insects, from a reference idle sprite.",
+      "status": "stable",
+      "trigger": "tb64_bug_anim2d",
+      "file": {
+        "path": "loras/spiders-insects-walk.safetensors"
+      },
+      "settings": {
+        "scale": 8,
+        "background": "#808080",
+        "template": "tb64_bug_anim2d, 16-bit Tibia isometric 45-degree oblique pixel art 8-frame smooth walking animation sprite sheet, 4x2 grid showing 8 consecutive animation frames, {prompt}, animate this exact reference sprite preserving exact identity, silhouette, colors, shading, markings, and pixel proportions, plain gray background",
+        "modes": [
+          "single"
+        ]
+      },
+      "recommended": {
+        "variant": "turbo",
+        "steps": 8,
+        "strength": 1.0,
+        "width": 2048,
+        "height": 1024
+      },
+      "examples": [
+        "tb64_bug_anim2d, 16-bit Tibia isometric 45-degree oblique pixel art 8-frame smooth walking animation sprite sheet, 4x2 grid showing 8 consecutive animation frames, facing south, multi-legged arachnid spider or insect scuttling smoothly, animate this exact reference sprite preserving exact identity, silhouette, colors, shading, markings, and pixel proportions, plain gray background",
+        "tb64_bug_anim2d, 16-bit Tibia isometric 45-degree oblique pixel art 8-frame smooth walking animation sprite sheet, 4x2 grid showing 8 consecutive animation frames, facing north, multi-legged arachnid spider or insect scuttling smoothly, animate this exact reference sprite preserving exact identity, silhouette, colors, shading, markings, and pixel proportions, plain gray background"
+      ],
+      "requires": [
+        "reference-image"
+      ],
+      "notes": "Stage 2 of the suite: animates the idle sprite drawn by its turnaround LoRA (given as a reference image) into 8 walk frames."
+    },
+    {
+      "id": "dragons-exotics-walk",
+      "name": "Dragons and exotics motion",
+      "summary": "8-frame flap, slither or float cycle for dragons and exotics, from a reference idle sprite.",
+      "status": "experimental",
+      "trigger": "tb64_exotic_anim",
+      "file": {
+        "path": "loras/dragons-exotics-walk.safetensors"
+      },
+      "settings": {
+        "scale": 8,
+        "background": "#808080",
+        "template": "tb64_exotic_anim, 16-bit Tibia isometric 45-degree oblique pixel art 8-frame smooth walking animation sprite sheet, 4x2 grid showing 8 consecutive animation frames, {prompt}, animate this exact reference sprite preserving exact identity, silhouette, colors, shading, markings, and pixel proportions, plain gray background",
+        "modes": [
+          "single"
+        ]
+      },
+      "recommended": {
+        "variant": "turbo",
+        "steps": 8,
+        "strength": 1.0,
+        "width": 2048,
+        "height": 1024
+      },
+      "examples": [
+        "tb64_exotic_anim, 16-bit Tibia isometric 45-degree oblique pixel art 8-frame smooth walking animation sprite sheet, 4x2 grid showing 8 consecutive animation frames, facing south, fantasy dragon flying with flapping wings, serpent slithering, or elemental floating smoothly, animate this exact reference sprite preserving exact identity, silhouette, colors, shading, markings, and pixel proportions, plain gray background",
+        "tb64_exotic_anim, 16-bit Tibia isometric 45-degree oblique pixel art 8-frame smooth walking animation sprite sheet, 4x2 grid showing 8 consecutive animation frames, facing north, fantasy dragon flying with flapping wings, serpent slithering, or elemental floating smoothly, animate this exact reference sprite preserving exact identity, silhouette, colors, shading, markings, and pixel proportions, plain gray background"
+      ],
+      "requires": [
+        "reference-image"
+      ],
+      "notes": "Stage 2 of the suite: animates the idle sprite drawn by its turnaround LoRA (given as a reference image) into 8 walk frames."
+    }
+  ]
+}

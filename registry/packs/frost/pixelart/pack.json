@@ -1,0 +1,738 @@
+{
+  "$schema": "../../../schema/pack.schema.json",
+  "id": "frost/pixelart",
+  "name": "Krea 2 PixelArt",
+  "version": "2026.11.25",
+  "author": {
+    "name": "Frost",
+    "url": "https://github.com/Fr0st97"
+  },
+  "summary": "Top-down oblique 45 degree game pixel art: plants, rocks, furniture, items, walls and walk cycles, one LoRA per kind.",
+  "family": "krea2",
+  "license": {
+    "id": "krea-2-community",
+    "name": "Krea 2 Community License",
+    "url": "https://krea.ai/krea-2-licensing"
+  },
+  "homepage": "https://github.com/Fr0st97/PixelArt-LoRAs",
+  "files": [
+    {
+      "path": "LICENSE-Krea-2.pdf"
+    },
+    {
+      "path": "NOTICE"
+    }
+  ],
+  "tags": [
+    "pixel-art",
+    "oblique-45",
+    "items",
+    "props",
+    "walk-cycle",
+    "game-assets"
+  ],
+  "previews": [
+    {
+      "path": "previews/jarmark-flora.png"
+    },
+    {
+      "path": "previews/jarmark-walls.png"
+    },
+    {
+      "path": "previews/jarmark-sheets.png"
+    },
+    {
+      "path": "previews/jarmark-pairs.png"
+    },
+    {
+      "path": "previews/jarmark-nature.png"
+    },
+    {
+      "path": "previews/jarmark-consumables.png"
+    }
+  ],
+  "loras": [
+    {
+      "id": "flora",
+      "name": "Flora",
+      "summary": "Trees, plants, potted plants and mushrooms, one 64x64 object per image.",
+      "status": "stable",
+      "trigger": "blnr_flora",
+      "file": {
+        "path": "loras/flora.safetensors"
+      },
+      "settings": {
+        "scale": 16,
+        "background": "#808080",
+        "template": "blnr_flora, pixel art game object, top-down oblique 45 degree view, {prompt}, plain gray background",
+        "modes": [
+          "single",
+          "variants",
+          "regions",
+          "angle",
+          "photo"
+        ]
+      },
+      "recommended": {
+        "variant": "turbo",
+        "steps": 8,
+        "strength": 1.0,
+        "width": 1024,
+        "height": 1024
+      },
+      "examples": [
+        "blnr_flora, pixel art game object, top-down oblique 45 degree view, tree leaning toward the upper left, pear tree with green pears, plain gray background",
+        "blnr_flora, pixel art game object, top-down oblique 45 degree view, tree leaning toward the upper left, young poplar tree with a narrow crown, plain gray background",
+        "blnr_flora, pixel art game object, top-down oblique 45 degree view, tree leaning toward the upper left, grey tree covered with white fungus, plain gray background"
+      ],
+      "notes": "Kinds: tree leaning toward the upper left, plant, plant in a pot, mushroom. Trees always lean toward the upper left.",
+      "previews": [
+        {
+          "path": "previews/flora-1.png"
+        },
+        {
+          "path": "previews/flora-2.png"
+        }
+      ]
+    },
+    {
+      "id": "nature",
+      "name": "Nature",
+      "summary": "Rocks, crystals, bones and dead wood, one 64x64 object per image.",
+      "status": "experimental",
+      "trigger": "blnr_nature",
+      "file": {
+        "path": "loras/nature.safetensors"
+      },
+      "settings": {
+        "scale": 16,
+        "background": "#808080",
+        "template": "blnr_nature, pixel art game object, top-down oblique 45 degree view, {prompt}, plain gray background",
+        "modes": [
+          "single",
+          "variants",
+          "regions",
+          "angle",
+          "photo"
+        ]
+      },
+      "recommended": {
+        "variant": "turbo",
+        "steps": 8,
+        "strength": 1.0,
+        "width": 1024,
+        "height": 1024
+      },
+      "examples": [
+        "blnr_nature, pixel art game object, top-down oblique 45 degree view, rock, flat cracked stone slab with red glowing star crack, plain gray background",
+        "blnr_nature, pixel art game object, top-down oblique 45 degree view, rock, rounded river rock in raked gravel, plain gray background",
+        "blnr_nature, pixel art game object, top-down oblique 45 degree view, rock, rock with a round hole through it, plain gray background"
+      ],
+      "notes": "Kinds: rock, crystal, bones lying on the ground, dead wood lying on the ground.",
+      "previews": [
+        {
+          "path": "previews/nature-1.png"
+        },
+        {
+          "path": "previews/nature-2.png"
+        }
+      ]
+    },
+    {
+      "id": "sheets",
+      "name": "Sheets",
+      "summary": "2x2 sheets: lamps unlit and lit, wall decorations, furniture in four directions.",
+      "status": "experimental",
+      "trigger": "blnr_sheet",
+      "file": {
+        "path": "loras/sheets.safetensors"
+      },
+      "settings": {
+        "scale": 8,
+        "background": "#808080",
+        "template": "blnr_sheet, pixel art game sprite sheet, 2x2 grid, top-down oblique 45 degree view, {prompt}, plain gray background",
+        "modes": [
+          "single"
+        ]
+      },
+      "recommended": {
+        "variant": "turbo",
+        "steps": 8,
+        "strength": 1.0,
+        "width": 1024,
+        "height": 1024
+      },
+      "examples": [
+        "blnr_sheet, pixel art game sprite sheet, 2x2 grid, top-down oblique 45 degree view, top left facing south, top right facing east, bottom left facing north seen from the back, bottom right facing west seen from the back, furniture standing on the floor, small wooden table with a cake, plain gray background",
+        "blnr_sheet, pixel art game sprite sheet, 2x2 grid, top-down oblique 45 degree view, top left facing south, top right facing east, bottom left facing north seen from the back, bottom right facing west seen from the back, furniture standing on the floor, wooden bed with a straw mattress, plain gray background",
+        "blnr_sheet, pixel art game sprite sheet, 2x2 grid, top-down oblique 45 degree view, top left facing south, top right facing east, bottom left facing north seen from the back, bottom right facing west seen from the back, furniture standing on the floor, carved wooden chair with knot patterns, plain gray background"
+      ],
+      "notes": "Start the description with one layout text from the guide. South and east of lamps are often identical; cabinets often repeat one direction.",
+      "previews": [
+        {
+          "path": "previews/sheets-1.png"
+        },
+        {
+          "path": "previews/sheets-2.png"
+        }
+      ]
+    },
+    {
+      "id": "pairs",
+      "name": "Pairs",
+      "summary": "One object in two versions side by side: two directions, or unlit and lit.",
+      "status": "experimental",
+      "trigger": "blnr_pair",
+      "file": {
+        "path": "loras/pairs.safetensors"
+      },
+      "settings": {
+        "scale": 8,
+        "background": "#808080",
+        "template": "blnr_pair, pixel art game object pair, top-down oblique 45 degree view, {prompt}, plain gray background",
+        "modes": [
+          "single"
+        ]
+      },
+      "recommended": {
+        "variant": "turbo",
+        "steps": 8,
+        "strength": 1.0,
+        "width": 1024,
+        "height": 1024
+      },
+      "examples": [
+        "blnr_pair, pixel art game object pair, top-down oblique 45 degree view, direction pair, left: facing south with the front facing down, right: facing east with the front facing right, decoration, upright loom with checkered cloth, plain gray background",
+        "blnr_pair, pixel art game object pair, top-down oblique 45 degree view, direction pair, left: facing south with the front facing down, right: facing east with the front facing right, decoration, red wooden shrine gate with two pillars, plain gray background",
+        "blnr_pair, pixel art game object pair, top-down oblique 45 degree view, direction pair, left: facing south with the front facing down, right: facing east with the front facing right, decoration, fountain spraying beams of light, plain gray background"
+      ],
+      "notes": "Start the description with one layout text from the guide. Kinds: statue, decoration, light source, container, furniture standing on the floor.",
+      "previews": [
+        {
+          "path": "previews/pairs-1.png"
+        },
+        {
+          "path": "previews/pairs-2.png"
+        }
+      ]
+    },
+    {
+      "id": "equipment",
+      "name": "Equipment",
+      "summary": "2x2 sets of four matching 32x32 inventory items: weapons, armor, mage items.",
+      "status": "experimental",
+      "trigger": "blnr_eq",
+      "file": {
+        "path": "loras/equipment.safetensors"
+      },
+      "settings": {
+        "scale": 16,
+        "background": "#808080",
+        "template": "blnr_eq, pixel art game inventory item sheet, 2x2 grid, {prompt}, plain gray background",
+        "modes": [
+          "single"
+        ]
+      },
+      "recommended": {
+        "variant": "turbo",
+        "steps": 8,
+        "strength": 1.0,
+        "width": 1024,
+        "height": 1024
+      },
+      "examples": [
+        "blnr_eq, pixel art game inventory item sheet, 2x2 grid, top left helmet, top right armor, bottom left legs, bottom right boots, all pieces share one matching design, armor set, dark knight set with red trim, plain gray background",
+        "blnr_eq, pixel art game inventory item sheet, 2x2 grid, top left helmet, top right armor, bottom left legs, bottom right boots, all pieces share one matching design, armor set, white linen and gold desert set with a turban helmet, plain gray background",
+        "blnr_eq, pixel art game inventory item sheet, 2x2 grid, top left helmet, top right armor, bottom left legs, bottom right boots, all pieces share one matching design, armor set, shining silver plate set with a red plume, plain gray background"
+      ],
+      "notes": "Start the description with one set layout from the guide (knight, paladin, armor, mage).",
+      "previews": [
+        {
+          "path": "previews/equipment-1.png"
+        },
+        {
+          "path": "previews/equipment-2.png"
+        }
+      ]
+    },
+    {
+      "id": "accessories",
+      "name": "Accessories",
+      "summary": "Amulets, rings and backpacks, one 32x32 inventory item per image.",
+      "status": "experimental",
+      "trigger": "blnr_accessory",
+      "file": {
+        "path": "loras/accessories.safetensors"
+      },
+      "settings": {
+        "scale": 16,
+        "background": "#808080",
+        "template": "blnr_accessory, pixel art game inventory item, {prompt}, plain gray background",
+        "modes": [
+          "single",
+          "variants",
+          "regions",
+          "angle",
+          "photo"
+        ]
+      },
+      "recommended": {
+        "variant": "turbo",
+        "steps": 8,
+        "strength": 1.0,
+        "width": 1024,
+        "height": 1024
+      },
+      "examples": [
+        "blnr_accessory, pixel art game inventory item, ring, dark iron ring with a skull, plain gray background",
+        "blnr_accessory, pixel art game inventory item, ring, gold ring with a large blue sapphire, plain gray background",
+        "blnr_accessory, pixel art game inventory item, ring, ring with a glowing fire stone, plain gray background"
+      ],
+      "notes": "Kinds: amulet or necklace, ring, backpack or bag.",
+      "previews": [
+        {
+          "path": "previews/accessories-1.png"
+        },
+        {
+          "path": "previews/accessories-2.png"
+        }
+      ]
+    },
+    {
+      "id": "consumables",
+      "name": "Consumables",
+      "summary": "Runes, potions, food, tools and valuables, one 32x32 inventory item per image.",
+      "status": "stable",
+      "trigger": "blnr_utility",
+      "file": {
+        "path": "loras/consumables.safetensors"
+      },
+      "settings": {
+        "scale": 16,
+        "background": "#808080",
+        "template": "blnr_utility, pixel art game inventory item, {prompt}, plain gray background",
+        "modes": [
+          "single",
+          "variants",
+          "regions",
+          "angle",
+          "photo"
+        ]
+      },
+      "recommended": {
+        "variant": "turbo",
+        "steps": 8,
+        "strength": 1.0,
+        "width": 1024,
+        "height": 1024
+      },
+      "examples": [
+        "blnr_utility, pixel art game inventory item, food, smoked fish on a string, plain gray background",
+        "blnr_utility, pixel art game inventory item, food, bowl of fresh strawberries with cream, plain gray background",
+        "blnr_utility, pixel art game inventory item, food, roasted dark meat on a bone, plain gray background"
+      ],
+      "notes": "Kinds: magic rune stone, potion, food, tool, valuable treasure. If the item ignores the description, lower the strength to 0.7.",
+      "previews": [
+        {
+          "path": "previews/consumables-1.png"
+        },
+        {
+          "path": "previews/consumables-2.png"
+        }
+      ]
+    },
+    {
+      "id": "loot",
+      "name": "Loot",
+      "summary": "Monster loot items, one 32x32 inventory item per image.",
+      "status": "experimental",
+      "trigger": "blnr_loot",
+      "file": {
+        "path": "loras/loot.safetensors"
+      },
+      "settings": {
+        "scale": 16,
+        "background": "#808080",
+        "template": "blnr_loot, pixel art game inventory item, monster loot, {prompt}, plain gray background",
+        "modes": [
+          "single",
+          "variants",
+          "regions",
+          "angle",
+          "photo"
+        ]
+      },
+      "recommended": {
+        "variant": "turbo",
+        "steps": 8,
+        "strength": 1.0,
+        "width": 1024,
+        "height": 1024
+      },
+      "examples": [
+        "blnr_loot, pixel art game inventory item, monster loot, torn brim of a witch hat, plain gray background",
+        "blnr_loot, pixel art game inventory item, monster loot, bundle of soft red fox fur, plain gray background",
+        "blnr_loot, pixel art game inventory item, monster loot, black feather of a crow spirit, plain gray background"
+      ],
+      "previews": [
+        {
+          "path": "previews/loot-1.png"
+        },
+        {
+          "path": "previews/loot-2.png"
+        }
+      ]
+    },
+    {
+      "id": "walls",
+      "name": "Walls",
+      "summary": "Wall sets in four parts, stairs, floor openings and ladders.",
+      "status": "stable",
+      "trigger": "blnr_wall",
+      "file": {
+        "path": "loras/walls.safetensors"
+      },
+      "settings": {
+        "scale": 6,
+        "background": "#808080",
+        "template": "blnr_wall, pixel art game sprite sheet, top-down oblique 45 degree view, {prompt}, plain gray background",
+        "modes": [
+          "single"
+        ]
+      },
+      "recommended": {
+        "variant": "turbo",
+        "steps": 8,
+        "strength": 1.0,
+        "width": 1024,
+        "height": 1024
+      },
+      "examples": [
+        "blnr_wall, pixel art game sprite sheet, top-down oblique 45 degree view, 4 separate wall parts, top left horizontal wall segment, top right vertical wall segment, bottom left thin corner pole, bottom right corner joint, wall, iron riveted wall with copper pipes, plain gray background",
+        "blnr_wall, pixel art game sprite sheet, top-down oblique 45 degree view, 4 separate wall parts, top left horizontal wall segment, top right vertical wall segment, bottom left thin corner pole, bottom right corner joint, wall, dead wood wall dripping green slime, plain gray background",
+        "blnr_wall, pixel art game sprite sheet, top-down oblique 45 degree view, 4 separate wall parts, top left horizontal wall segment, top right vertical wall segment, bottom left thin corner pole, bottom right corner joint, wall, tan sandstone block wall with carved bands, plain gray background"
+      ],
+      "notes": "Pixel scale x6: the grid starts 2 pixels in. Wall parts are reliable; stairs, floor openings and ladders are less so.",
+      "previews": [
+        {
+          "path": "previews/walls-1.png"
+        },
+        {
+          "path": "previews/walls-2.png"
+        }
+      ]
+    },
+    {
+      "id": "monsters-small",
+      "name": "Monsters (small)",
+      "summary": "Walk cycles of small monsters up to about 36 px: idle and two steps, front and back, 48 px cells.",
+      "status": "experimental",
+      "trigger": "blnr_mob",
+      "file": {
+        "path": "loras/monsters-small.safetensors"
+      },
+      "settings": {
+        "scale": 8,
+        "background": "#808080",
+        "walk": {
+          "rows": 2,
+          "cols": 3,
+          "row_dirs": [
+            "south",
+            "north"
+          ],
+          "derive": {
+            "east": "transpose:south",
+            "west": "transpose:north"
+          },
+          "play": [
+            1,
+            0,
+            2,
+            0
+          ],
+          "fps": 6,
+          "width": 1152,
+          "height": 768,
+          "prompt": "blnr_mob, pixel art game monster sprite sheet, 3x2 grid, top-down oblique 45 degree view, walking animation, top row facing south, bottom row facing north seen from the back, first column standing idle pose, second and third columns walking frames with opposite steps, {kind}, {desc}, plain gray background",
+          "kinds": [
+            {
+              "label": {
+                "es": "Humanoide",
+                "en": "Humanoid"
+              },
+              "text": "humanoid monster"
+            },
+            {
+              "label": {
+                "es": "Animal",
+                "en": "Animal"
+              },
+              "text": "animal"
+            },
+            {
+              "label": {
+                "es": "Insecto o araña",
+                "en": "Insect or spider"
+              },
+              "text": "insect or spider"
+            },
+            {
+              "label": {
+                "es": "No muerto",
+                "en": "Undead"
+              },
+              "text": "undead"
+            },
+            {
+              "label": {
+                "es": "Demonio",
+                "en": "Demon"
+              },
+              "text": "demon"
+            },
+            {
+              "label": {
+                "es": "Elemental o gólem",
+                "en": "Elemental or golem"
+              },
+              "text": "elemental or golem"
+            },
+            {
+              "label": {
+                "es": "Dragón",
+                "en": "Dragon"
+              },
+              "text": "dragon or draken"
+            },
+            {
+              "label": {
+                "es": "Criatura mágica",
+                "en": "Magical creature"
+              },
+              "text": "aberration or magical creature"
+            }
+          ]
+        },
+        "modes": [
+          "creature"
+        ]
+      },
+      "recommended": {
+        "variant": "turbo",
+        "steps": 8,
+        "strength": 1.0,
+        "width": 1152,
+        "height": 768
+      },
+      "examples": [
+        "blnr_mob, pixel art game monster sprite sheet, 3x2 grid, top-down oblique 45 degree view, walking animation, top row facing south, bottom row facing north seen from the back, first column standing idle pose, second and third columns walking frames with opposite steps, animal, spotted green frog, wide mouth, yellow belly, long folded back legs, plain gray background",
+        "blnr_mob, pixel art game monster sprite sheet, 3x2 grid, top-down oblique 45 degree view, walking animation, top row facing south, bottom row facing north seen from the back, first column standing idle pose, second and third columns walking frames with opposite steps, animal, white ferret, black eye mask markings, long slim body, fluffy tail, plain gray background",
+        "blnr_mob, pixel art game monster sprite sheet, 3x2 grid, top-down oblique 45 degree view, walking animation, top row facing south, bottom row facing north seen from the back, first column standing idle pose, second and third columns walking frames with opposite steps, animal, orange fox cub, black paws, white tail tip, big pointed ears, plain gray background"
+      ],
+      "notes": "East and west are made by transposing south and north.",
+      "previews": [
+        {
+          "path": "previews/monsters-small-1.png"
+        },
+        {
+          "path": "previews/monsters-small-2.png"
+        }
+      ]
+    },
+    {
+      "id": "monsters-large",
+      "name": "Monsters (large)",
+      "summary": "Walk cycles of large monsters of any shape: bears, rhinos, dragons, beasts, 80 px cells.",
+      "status": "experimental",
+      "trigger": "blnr_mob",
+      "file": {
+        "path": "loras/monsters-large.safetensors"
+      },
+      "settings": {
+        "scale": 8,
+        "background": "#808080",
+        "walk": {
+          "rows": 2,
+          "cols": 3,
+          "row_dirs": [
+            "south",
+            "north"
+          ],
+          "derive": {
+            "east": "transpose:south",
+            "west": "transpose:north"
+          },
+          "play": [
+            1,
+            0,
+            2,
+            0
+          ],
+          "fps": 6,
+          "width": 1920,
+          "height": 1280,
+          "prompt": "blnr_mob, pixel art game monster sprite sheet, 3x2 grid, top-down oblique 45 degree view, walking animation, top row facing south, bottom row facing north seen from the back, first column standing idle pose, second and third columns walking frames with opposite steps, {kind}, {desc}, plain gray background",
+          "kinds": [
+            {
+              "label": {
+                "es": "Humanoide",
+                "en": "Humanoid"
+              },
+              "text": "humanoid monster"
+            },
+            {
+              "label": {
+                "es": "Animal",
+                "en": "Animal"
+              },
+              "text": "animal"
+            },
+            {
+              "label": {
+                "es": "Insecto o araña",
+                "en": "Insect or spider"
+              },
+              "text": "insect or spider"
+            },
+            {
+              "label": {
+                "es": "No muerto",
+                "en": "Undead"
+              },
+              "text": "undead"
+            },
+            {
+              "label": {
+                "es": "Demonio",
+                "en": "Demon"
+              },
+              "text": "demon"
+            },
+            {
+              "label": {
+                "es": "Elemental o gólem",
+                "en": "Elemental or golem"
+              },
+              "text": "elemental or golem"
+            },
+            {
+              "label": {
+                "es": "Dragón",
+                "en": "Dragon"
+              },
+              "text": "dragon or draken"
+            },
+            {
+              "label": {
+                "es": "Criatura mágica",
+                "en": "Magical creature"
+              },
+              "text": "aberration or magical creature"
+            }
+          ]
+        },
+        "modes": [
+          "creature"
+        ]
+      },
+      "recommended": {
+        "variant": "turbo",
+        "steps": 8,
+        "strength": 1.0,
+        "width": 1920,
+        "height": 1280
+      },
+      "examples": [
+        "blnr_mob, pixel art game monster sprite sheet, 3x2 grid, top-down oblique 45 degree view, walking animation, top row facing south, bottom row facing north seen from the back, first column standing idle pose, second and third columns walking frames with opposite steps, animal, giant grey wolf, bushy mane, yellow eyes, bared fangs, plain gray background",
+        "blnr_mob, pixel art game monster sprite sheet, 3x2 grid, top-down oblique 45 degree view, walking animation, top row facing south, bottom row facing north seen from the back, first column standing idle pose, second and third columns walking frames with opposite steps, animal, horned bull, black hide, white horns, ring in the nose, steaming breath, plain gray background",
+        "blnr_mob, pixel art game monster sprite sheet, 3x2 grid, top-down oblique 45 degree view, walking animation, top row facing south, bottom row facing north seen from the back, first column standing idle pose, second and third columns walking frames with opposite steps, animal, sabertooth lion, tawny fur, dark mane, long fangs, plain gray background"
+      ],
+      "notes": "Large monsters often outgrow 64x64 with their movement; keep them on a 96x96 canvas.",
+      "previews": [
+        {
+          "path": "previews/monsters-large-1.png"
+        },
+        {
+          "path": "previews/monsters-large-2.png"
+        }
+      ]
+    },
+    {
+      "id": "outfits",
+      "name": "Outfits",
+      "summary": "Player character walk cycles: idle and two steps, front and back, 64 px cells on magenta.",
+      "status": "experimental",
+      "trigger": "blnr_outfit",
+      "file": {
+        "path": "loras/outfits.safetensors"
+      },
+      "settings": {
+        "scale": 8,
+        "background": "#FF00FF",
+        "walk": {
+          "rows": 2,
+          "cols": 3,
+          "row_dirs": [
+            "south",
+            "north"
+          ],
+          "derive": {
+            "east": "transpose:south",
+            "west": "transpose:north"
+          },
+          "play": [
+            1,
+            0,
+            2,
+            0
+          ],
+          "fps": 6,
+          "width": 1536,
+          "height": 1024,
+          "prompt": "blnr_outfit, pixel art game character sprite sheet, 3x2 grid, top-down oblique 45 degree view, walking animation, top row facing south, bottom row facing north seen from the back, first column standing idle pose, second and third columns walking frames with opposite steps, {kind}, {desc}, fully colored outfit in its original vivid colors, colored clothes and hair, natural skin, plain magenta background",
+          "kinds": [
+            {
+              "label": {
+                "es": "Mujer",
+                "en": "Female"
+              },
+              "text": "female player character"
+            },
+            {
+              "label": {
+                "es": "Hombre",
+                "en": "Male"
+              },
+              "text": "male player character"
+            }
+          ]
+        },
+        "modes": [
+          "creature"
+        ]
+      },
+      "recommended": {
+        "variant": "turbo",
+        "steps": 8,
+        "strength": 1.0,
+        "width": 1536,
+        "height": 1024
+      },
+      "examples": [
+        "blnr_outfit, pixel art game character sprite sheet, 3x2 grid, top-down oblique 45 degree view, walking animation, top row facing south, bottom row facing north seen from the back, first column standing idle pose, second and third columns walking frames with opposite steps, female player character, adventurer in a simple tunic with a wide brimmed hat with a long feather and a backpack, fully colored outfit in its original vivid colors, colored clothes and hair, natural skin, plain magenta background",
+        "blnr_outfit, pixel art game character sprite sheet, 3x2 grid, top-down oblique 45 degree view, walking animation, top row facing south, bottom row facing north seen from the back, first column standing idle pose, second and third columns walking frames with opposite steps, male player character, assassin in a black hooded outfit, fully colored outfit in its original vivid colors, colored clothes and hair, natural skin, plain magenta background",
+        "blnr_outfit, pixel art game character sprite sheet, 3x2 grid, top-down oblique 45 degree view, walking animation, top row facing south, bottom row facing north seen from the back, first column standing idle pose, second and third columns walking frames with opposite steps, female player character, beekeeper with a veiled hat, fully colored outfit in its original vivid colors, colored clothes and hair, natural skin, plain magenta background"
+      ],
+      "notes": "Name the color of every main part. Avoid naming existing game outfits.",
+      "previews": [
+        {
+          "path": "previews/outfits-1.png"
+        },
+        {
+          "path": "previews/outfits-2.png"
+        }
+      ]
+    }
+  ]
+}

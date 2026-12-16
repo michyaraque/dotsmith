@@ -1,0 +1,102 @@
+{
+  "$schema": "../../../schema/pack.schema.json",
+  "id": "dannywb/omni-items",
+  "name": "Omni 32x32 & 16x16 RPG Items",
+  "version": "2.0.0",
+  "author": {
+    "name": "dannywb",
+    "url": "https://huggingface.co/dannywb",
+    "huggingface": "dannywb"
+  },
+  "summary": "Any 32x32 RPG item sprite, native 16x16 icons and 8-stage stack progressions, with a clean 1 px black outline.",
+  "family": "krea2",
+  "license": {
+    "id": "krea-2-community",
+    "name": "Krea 2 Community License",
+    "url": "https://krea.ai/krea-2-licensing"
+  },
+  "homepage": "https://huggingface.co/dannywb/krea2-pixel-art-32x32-sprite-items-lora",
+  "files": [
+    {
+      "path": "LICENSE-Krea-2.pdf"
+    },
+    {
+      "path": "NOTICE"
+    }
+  ],
+  "tags": [
+    "pixel-art",
+    "items",
+    "icons",
+    "32x32",
+    "16x16"
+  ],
+  "previews": [
+    {
+      "path": "previews/singles_6pass.png"
+    },
+    {
+      "path": "previews/ref_to_sprite_mythic12.png"
+    },
+    {
+      "path": "previews/equipment_set_paperdoll.png"
+    },
+    {
+      "path": "previews/16x16_icons_zeroshot.png"
+    },
+    {
+      "path": "previews/16x16_ref_to_icon.png"
+    },
+    {
+      "path": "previews/stacks_6pass.png"
+    },
+    {
+      "path": "previews/diversity_6pass.png"
+    }
+  ],
+  "loras": [
+    {
+      "id": "items-32",
+      "name": "Items 32x32",
+      "summary": "One 32x32 item per image at x16; a 384 px canvas gives native 16x16 icons.",
+      "status": "stable",
+      "trigger": "omni_itm32",
+      "file": {
+        "path": "loras/items-32.safetensors"
+      },
+      "settings": {
+        "scale": 16,
+        "background": "#808080",
+        "template": "omni_itm32, max quality 32x32 isometric RPG pixel art item sprite, crisp 1-pixel black outline, high contrast shading, {prompt}, plain gray background",
+        "modes": [
+          "single",
+          "variants",
+          "regions",
+          "angle",
+          "photo"
+        ]
+      },
+      "recommended": {
+        "variant": "turbo",
+        "steps": 6,
+        "strength": 1.0,
+        "width": 640,
+        "height": 640
+      },
+      "examples": [
+        "omni_itm32, max quality 32x32 isometric RPG pixel art item sprite, crisp 1-pixel black outline, high contrast shading, ornate crimson ruby dragonbone greatsword with golden crossguard, plain gray background",
+        "omni_itm32, max quality 32x32 isometric RPG pixel art item sprite, crisp 1-pixel black outline, high contrast shading, glowing emerald wizard potion bottle, plain gray background",
+        "omni_itm32, max quality 32x32 isometric RPG pixel art item sprite, crisp 1-pixel black outline, high contrast shading, gleaming pure-gold royal sun coin, plain gray background"
+      ],
+      "notes": "Trained on Krea 2 Raw, made for Turbo at 4 to 8 steps without CFG. The 8-stage stack layout uses the omni_itm32_stack8 trigger (see the guide).",
+      "previews": [
+        {
+          "path": "previews/items-32-1.png"
+        },
+        {
+          "path": "previews/items-32-2.png"
+        }
+      ]
+    }
+  ]
+}

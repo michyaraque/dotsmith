@@ -1,0 +1,78 @@
+{
+  "$schema": "../../../schema/pack.schema.json",
+  "id": "michyaraque/tibiastyle-items",
+  "name": "Tibiastyle Items",
+  "version": "14.0.0",
+  "author": {
+    "name": "michyaraque",
+    "url": "https://github.com/michyaraque",
+    "huggingface": "michyaraque"
+  },
+  "summary": "Modern detailed pixel art for Tibia-style items, equipment sets and packs, with real transparency. Fine-tuned from Qwen-Image 2.1.",
+  "family": "qwen21",
+  "license": {
+    "id": "qwen-research",
+    "name": "Qwen Research License",
+    "url": "https://huggingface.co/Qwen/Qwen-Image-2.1/blob/main/LICENSE"
+  },
+  "homepage": "https://github.com/michyaraque/dotsmith",
+  "files": [
+    {
+      "path": "LICENSE"
+    },
+    {
+      "path": "NOTICE"
+    }
+  ],
+  "tags": [
+    "pixel-art",
+    "items",
+    "equipment",
+    "rgba",
+    "tibia"
+  ],
+  "previews": [
+    {
+      "path": "previews/showcase-items.png"
+    },
+    {
+      "path": "previews/showcase-sets-packs.png"
+    }
+  ],
+  "loras": [
+    {
+      "id": "items-v14",
+      "name": "Items v14",
+      "summary": "Single items, 3x2 equipment sets and 3x3 packs at x16 on a transparent background; checkpoint 5000 of v14, trained on 4,500 sprites.",
+      "status": "stable",
+      "trigger": "tibiastyle",
+      "file": {
+        "path": "loras/items-v14.safetensors"
+      },
+      "settings": {
+        "scale": 16,
+        "background": null
+      },
+      "recommended": {
+        "variant": "turbo",
+        "strength": 1.0,
+        "width": 512,
+        "height": 512
+      },
+      "examples": [
+        "tibiastyle pixel art, modern detailed, format single, transparent background, demon kite shield, flat view, front facing, red face, black horned demon face in the centre, gold rim, menacing infernal shield, pixel art, retro rpg style",
+        "tibiastyle pixel art, modern detailed, format pack 3x3, transparent background, row 1: red health potion, blue mana potion, gold coins; row 2: ruby ring, bone amulet, parchment scroll; row 3: leather backpack, wooden chest, green emerald, pixel art, retro rpg style",
+        "tibiastyle pixel art, modern detailed, format set 3x2, transparent background, matching equipment set, top row: helmet, armor, shield; bottom row: legs, boots, sword; helmet: obsidian helmet, black plates, glowing orange lava cracks, molten gold trim; armor: obsidian plate armor, black plates, glowing lava cracks, gold trim; shield: obsidian kite shield, lava veins, gold rim; legs: obsidian leg armor, black plates, lava cracks; boots: obsidian boots, black plates, gold trim; sword: obsidian sword, lava-veined black blade, gold crossguard, pixel art, retro rpg style"
+      ],
+      "notes": "Made for items, equipment, potions, objects and packs. It is not trained on outfits or full characters.",
+      "previews": [
+        {
+          "path": "previews/items-v14-1.png"
+        },
+        {
+          "path": "previews/items-v14-2.png"
+        }
+      ]
+    }
+  ]
+}
