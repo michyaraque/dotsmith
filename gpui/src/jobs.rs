@@ -401,10 +401,18 @@ fn picture_mode(c: &mut Ctx, r: &Value) -> Result<String> {
     }
     let (w, h) = (r["width"].as_u64().unwrap_or(1024) as usize, r["height"].as_u64().unwrap_or(1024) as usize);
     let seed = pick_seed(&r["seed"]);
+    // with a LoRA loaded its trigger leads the prompt, so the LoRA's style takes hold (no "pixel art" words here)
+    let trigger = (!c.lora.as_os_str().is_empty() && c.lora_scale > 0.)
+        .then(|| c.meta.trigger.as_deref().map(str::trim).filter(|t| !t.is_empty() && !desc.contains(*t)).map(str::to_string))
+        .flatten();
+    let prompt = match &trigger {
+        Some(t) => format!("{t}, {desc}"),
+        None => desc.clone(),
+    };
     let req = adapt(
         c,
         &Request {
-            prompt: desc.clone(),
+            prompt,
             negative: String::new(),
             width: w,
             height: h,

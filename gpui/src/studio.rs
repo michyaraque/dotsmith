@@ -1341,8 +1341,10 @@ impl Studio {
         let picture = (mode == Mode::Single && !f.pixel && !self.plain_family())
             || (mode == Mode::Regions && self.picture_source())
             || (matches!(mode, Mode::Variants | Mode::Angle) && f.size == 0 && self.picture_source());
+        // a plain picture (pixel art off) still wears the loaded LoRA; only edits of real photos run on the bare base
+        let bare = picture && mode != Mode::Single;
         let mut req = json!({"cmd": "generate", "mode": mode.key(), "prompt": prompt, "seed": seed, "steps": self.steps_of(f),
-                             "camera": CAMERAS[f.camera].1, "lora_scale": if picture { 0. } else { self.lora_scale }, "template": template});
+                             "camera": CAMERAS[f.camera].1, "lora_scale": if bare { 0. } else { self.lora_scale }, "template": template});
         match mode {
             Mode::Single if picture => {
                 let (_, w, h) = PICTURE_SIZES[f.picture_size.min(PICTURE_SIZES.len() - 1)];
