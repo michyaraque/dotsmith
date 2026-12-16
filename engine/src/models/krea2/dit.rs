@@ -263,6 +263,52 @@ fn gelu_tanh(x: &Tensor) -> Result<Tensor> {
     Ok(x.gelu()?) // candle's gelu is the tanh approximation
 }
 
+/// The diffusers `Krea2Transformer2DModel` name of a reference module, the same map as diffusers'
+/// `_convert_non_diffusers_krea2_lora_to_diffusers`. None for a module diffusers has no LoRA target for.
+fn diffusers_name(module: &str) -> Option<String> {
+    let attn = |s: &str| {
+        Some(match s {
+            "wq" => "attn.to_q",
+            "wk" => "attn.to_k",
+            "wv" => "attn.to_v",
+            "wo" => "attn.to_out.0",
+            "gate" => "attn.to_gate",
+            _ => return None,
+        })
+    };
+    let mlp = |s: &str| matches!(s, "gate" | "up" | "down").then(|| format!("ff.{s}"));
+    let block = |prefix: String, rest: &str| -> Option<String> {
+        let (idx, rest) = rest.split_once('.')?;
+        idx.parse::<usize>().ok()?;
+        let sub = match rest.split_once('.')? {
+            ("attn", s) => attn(s)?.to_string(),
+            ("mlp", s) => mlp(s)?,
+            _ => return None,
+        };
+        Some(format!("{prefix}.{idx}.{sub}"))
+    };
+    if let Some(rest) = module.strip_prefix("blocks.") {
+        return block("transformer_blocks".into(), rest);
+    }
+    for kind in ["layerwise_blocks", "refiner_blocks"] {
+        if let Some(rest) = module.strip_prefix(&format!("txtfusion.{kind}.")) {
+            return block(format!("text_fusion.{kind}"), rest);
+        }
+    }
+    let standalone = match module {
+        "first" => "img_in",
+        "last.linear" => "final_layer.linear",
+        "tmlp.0" => "time_embed.linear_1",
+        "tmlp.2" => "time_embed.linear_2",
+        "tproj.1" => "time_mod_proj",
+        "txtmlp.1" => "txt_in.linear_1",
+        "txtmlp.3" => "txt_in.linear_2",
+        "txtfusion.projector" => "text_fusion.projector",
+        _ => return None,
+    };
+    Some(standalone.to_string())
+}
+
 impl Krea {
     /// True when the int8 blocks stream from pinned RAM (the DiT then holds ~1 GB of VRAM, not ~13).
     pub fn streaming(&self) -> bool {
@@ -358,8 +404,9 @@ impl Krea {
     }
 
     /// Attach an ai-toolkit Krea LoRA (`diffusion_model.blocks.N.{attn,mlp}.*` and `diffusion_model.txtfusion.*`).
-    /// Loads a LoRA in either key format: ai-toolkit / diffusers (`diffusion_model.<name>.lora_A|B.weight`, ours) or
-    /// kohya / sd-scripts (`lora_unet_<name with _>.lora_down|up.weight` + `.alpha`, e.g. Civitai Krea 2 LoRAs). Every
+    /// Loads a LoRA in any of three key formats: ai-toolkit (`diffusion_model.<name>.lora_A|B.weight`, ours), kohya /
+    /// sd-scripts (`lora_unet_<name with _>.lora_down|up.weight` + `.alpha`, e.g. Civitai Krea 2 LoRAs) or diffusers
+    /// (`transformer.<diffusers name>.lora_A|B.weight`, see `diffusers_name`). Every
     /// linear the reference applies LoRAs to is covered, the single-stream blocks, the text fusion blocks and the
     /// small embedders (first, tmlp, tproj, txtmlp, last.linear); the 12 -> 1 text projector is a plain tensor, so its
     /// delta is merged into the weight (and undone on the next call). Returns the number of layers patched.
@@ -405,10 +452,13 @@ impl Krea {
         let pair = |name: &str| -> Result<Option<(Tensor, Tensor, f64)>> {
             let ai = format!("diffusion_model.{name}");
             let ko = format!("lora_unet_{}", name.replace('.', "_"));
+            let df = diffusers_name(name).map(|n| format!("transformer.{n}"));
             let (p, d, u) = if wt.has(&format!("{ai}.lora_A.weight")) {
                 (ai, "lora_A", "lora_B")
             } else if wt.has(&format!("{ko}.lora_down.weight")) {
                 (ko, "lora_down", "lora_up")
+            } else if let Some(df) = df.filter(|df| wt.has(&format!("{df}.lora_A.weight"))) {
+                (df, "lora_A", "lora_B")
             } else {
                 return Ok(None);
             };
@@ -535,5 +585,34 @@ impl Krea {
         let y = self.last.forward(&y)?.narrow(1, tl, n)?; // [b, n, c*4]
         // unpatchify: b (h w) (c ph pw) -> b c (h ph) (w pw)
         Ok(y.reshape((b, hp, wp, c, 2, 2))?.permute((0, 3, 1, 4, 2, 5))?.reshape((b, c, h, w))?)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::diffusers_name;
+
+    #[test]
+    fn reference_modules_map_to_their_diffusers_names() {
+        let cases = [
+            ("blocks.0.attn.wq", Some("transformer_blocks.0.attn.to_q")),
+            ("blocks.27.attn.wo", Some("transformer_blocks.27.attn.to_out.0")),
+            ("blocks.3.attn.gate", Some("transformer_blocks.3.attn.to_gate")),
+            ("blocks.3.mlp.gate", Some("transformer_blocks.3.ff.gate")),
+            ("txtfusion.layerwise_blocks.1.attn.wk", Some("text_fusion.layerwise_blocks.1.attn.to_k")),
+            ("txtfusion.refiner_blocks.0.mlp.down", Some("text_fusion.refiner_blocks.0.ff.down")),
+            ("first", Some("img_in")),
+            ("last.linear", Some("final_layer.linear")),
+            ("tmlp.2", Some("time_embed.linear_2")),
+            ("tproj.1", Some("time_mod_proj")),
+            ("txtmlp.3", Some("txt_in.linear_2")),
+            ("txtfusion.projector", Some("text_fusion.projector")),
+            ("blocks.x.attn.wq", None),
+            ("blocks.0.attn.norm", None),
+            ("blocks.0.norm1", None),
+        ];
+        for (module, want) in cases {
+            assert_eq!(diffusers_name(module).as_deref(), want, "{module}");
+        }
     }
 }

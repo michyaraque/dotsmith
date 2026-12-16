@@ -34,7 +34,7 @@
       "negative_prompt": false,
       "fixed_guidance": true,
       "capabilities": ["walk_sheet"],
-      "lora_modules": ["blocks.N.attn.wq", "blocks.N.attn.wk", "blocks.N.attn.wv", "blocks.N.attn.wo", "blocks.N.mlp.gate", "blocks.N.mlp.up", "blocks.N.mlp.down", "txtfusion."],
+      "lora_modules": ["blocks.N.attn.wq", "blocks.N.attn.wk", "blocks.N.attn.wv", "blocks.N.attn.wo", "blocks.N.mlp.gate", "blocks.N.mlp.up", "blocks.N.mlp.down", "txtfusion.", "transformer_blocks.N.attn.to_gate", "transformer_blocks.N.ff.gate", "text_fusion."],
       "files": [
         {"role": "diffusion model", "file": "diffusion_models/krea2_raw_int8_convrot.safetensors", "env": "KREA2_RAW", "source": {"repo": "Comfy-Org/Krea-2", "path": "diffusion_models/krea2_raw_int8_convrot.safetensors"}},
         {"role": "diffusion model", "variant": "turbo", "file": "diffusion_models/krea2_turbo_int8_convrot.safetensors", "env": "KREA2_TURBO", "source": {"repo": "Comfy-Org/Krea-2", "path": "diffusion_models/krea2_turbo_int8_convrot.safetensors"}},
